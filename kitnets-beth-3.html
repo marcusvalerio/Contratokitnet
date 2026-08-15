@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kitnets Beth – Contratos</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --verde:        #1B5E3B;
+    --verde-mid:    #2D6A4F;
+    --verde-claro:  #52B788;
+    --verde-xclaro: #95D5B2;
+    --ouro:         #C9A84C;
+    --fundo:        #F2EFE9;
+    --card:         #FFFFFF;
+    --texto:        #1A1A1A;
+    --cinza:        #6B7280;
+    --borda:        #D8D3CB;
+    --erro:         #C0392B;
+    --ok:           #2D6A4F;
+    --sombra:       rgba(27,94,59,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family:'Georgia',serif; background:var(--fundo); color:var(--texto); min-height:100vh; overflow-x:hidden; }
+
+  /* HEADER */
+  header { background:linear-gradient(135deg,var(--verde) 0%,var(--verde-mid) 60%,#3a7d5e 100%); color:white; padding:28px 20px 22px; text-align:center; position:relative; overflow:hidden; }
+  header::before { content:''; position:absolute; top:-40px; right:-40px; width:160px; height:160px; border-radius:50%; background:rgba(255,255,255,0.06); pointer-events:none; }
+  header::after  { content:''; position:absolute; bottom:-50px; left:-30px; width:120px; height:120px; border-radius:50%; background:rgba(255,255,255,0.04); pointer-events:none; }
+  .header-icone { font-size:2.2rem; display:block; animation:floatIcon 3s ease-in-out infinite; margin-bottom:6px; }
+  @keyframes floatIcon { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+  header h1 { font-size:1.4rem; letter-spacing:0.04em; font-weight:normal; text-shadow:0 1px 3px rgba(0,0,0,0.2); }
+  header p { font-size:0.75rem; opacity:0.7; margin-top:4px; font-family:Arial,sans-serif; letter-spacing:0.06em; text-transform:uppercase; }
+  .header-linha { width:40px; height:2px; background:var(--ouro); margin:10px auto 0; border-radius:2px; animation:expandLine 0.8s ease forwards; }
+  @keyframes expandLine { from{width:0;opacity:0} to{width:40px;opacity:1} }
+
+  /* ABAS */
+  .abas { display:flex; background:var(--verde); padding:0 12px; gap:4px; position:sticky; top:0; z-index:100; box-shadow:0 2px 8px var(--sombra); }
+  .aba { flex:1; padding:14px 10px 12px; text-align:center; font-size:0.82rem; font-family:Arial,sans-serif; cursor:pointer; border:none; background:transparent; color:rgba(255,255,255,0.55); font-weight:600; letter-spacing:0.02em; position:relative; transition:color 0.25s; }
+  .aba::after { content:''; position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:0; height:3px; background:var(--ouro); border-radius:3px 3px 0 0; transition:width 0.3s cubic-bezier(.4,0,.2,1); }
+  .aba.ativa { color:#fff; }
+  .aba.ativa::after { width:60%; }
+
+  /* PAINEL */
+  .painel { display:none; padding:22px 18px 50px; max-width:580px; margin:0 auto; animation:fadeSlide 0.35s ease; }
+  .painel.ativo { display:block; }
+  @keyframes fadeSlide { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+  /* CARD */
+  .card-secao { background:var(--card); border-radius:14px; padding:18px 16px 16px; margin-top:16px; box-shadow:0 2px 10px var(--sombra); border:1px solid rgba(82,183,136,0.15); animation:fadeSlide 0.4s ease both; }
+  .secao-titulo { font-size:0.68rem; text-transform:uppercase; letter-spacing:0.12em; color:var(--verde-mid); font-family:Arial,sans-serif; font-weight:700; margin-bottom:14px; display:flex; align-items:center; gap:7px; }
+  .secao-titulo::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,var(--verde-xclaro),transparent); }
+
+  /* CAMPOS FLUTUANTES */
+  .campo-float { position:relative; margin-top:14px; }
+  .campo-float input, .campo-float select { width:100%; padding:18px 36px 6px 12px; border:1.5px solid var(--borda); border-radius:9px; font-size:0.95rem; font-family:Arial,sans-serif; background:var(--fundo); color:var(--texto); -webkit-appearance:none; transition:border-color 0.2s,box-shadow 0.2s,background 0.2s; }
+  .campo-float input:focus, .campo-float select:focus { outline:none; border-color:var(--verde-claro); background:#fff; box-shadow:0 0 0 3px rgba(82,183,136,0.15); }
+  .campo-float label { position:absolute; top:50%; left:13px; transform:translateY(-50%); font-size:0.88rem; font-family:Arial,sans-serif; color:var(--cinza); pointer-events:none; transition:all 0.2s cubic-bezier(.4,0,.2,1); margin:0; }
+  .campo-float input:focus ~ label,
+  .campo-float input:not(:placeholder-shown) ~ label,
+  .campo-float input[type="date"] ~ label,
+  .campo-float input[type="number"] ~ label { top:9px; transform:none; font-size:0.68rem; color:var(--verde-mid); letter-spacing:0.04em; }
+  .campo-float input::placeholder { color:transparent; }
+
+  /* ÍCONE DE STATUS NO CAMPO */
+  .campo-float .status-icone { position:absolute; right:11px; top:50%; transform:translateY(-50%); font-size:1rem; pointer-events:none; opacity:0; transition:opacity 0.2s; }
+  .campo-float.campo-ok .status-icone { opacity:1; }
+  .campo-float.campo-ok input { border-color:var(--verde-claro); background:#f0faf5; }
+  .campo-float.campo-ok label { color:var(--ok); }
+  .campo-float.campo-erro-live input { border-color:var(--erro); background:#fff5f5; }
+
+  .linha-dupla { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+
+  /* ERRO */
+  .msg-erro { font-size:0.72rem; color:var(--erro); font-family:Arial,sans-serif; margin-top:4px; margin-left:4px; display:none; animation:shake 0.3s ease; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+  .campo-erro input, .campo-erro select { border-color:var(--erro)!important; background:#fff5f5!important; }
+
+  /* OPÇÕES TAXA / FORMA */
+  .taxa-opcoes { display:flex; flex-direction:column; gap:8px; margin-top:4px; }
+  .taxa-opcao { display:flex; align-items:center; gap:10px; padding:11px 14px; border:1.5px solid var(--borda); border-radius:9px; cursor:pointer; background:var(--fundo); transition:all 0.2s; font-family:Arial,sans-serif; font-size:0.88rem; color:var(--texto); }
+  .taxa-opcao:hover { border-color:var(--verde-claro); background:#f0faf5; }
+  .taxa-opcao.selecionada { border-color:var(--verde-mid); background:#e8f5ee; color:var(--verde); font-weight:600; }
+  .taxa-opcao .icone { font-size:1.1rem; }
+
+  /* BLOCO DATA TAXA */
+  #bloco-data-taxa { overflow:hidden; max-height:0; transition:max-height 0.35s ease,opacity 0.3s; opacity:0; }
+  #bloco-data-taxa.aberto { max-height:100px; opacity:1; }
+
+  /* KITNET CHIPS */
+  .kitnet-chips { display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
+  .chip { padding:5px 12px; border-radius:20px; font-size:0.8rem; font-family:Arial,sans-serif; cursor:pointer; border:1.5px solid var(--borda); background:var(--fundo); color:var(--cinza); transition:all 0.18s; white-space:nowrap; }
+  .chip:hover { border-color:var(--verde-claro); color:var(--verde); background:#f0faf5; }
+  .chip.chip-ativo { border-color:var(--verde); background:var(--verde); color:#fff; }
+  .chip-add { border-style:dashed; }
+  .chip-remover { display:inline-block; margin-left:4px; font-size:0.75rem; opacity:0.7; }
+
+  /* MODAL PREVIEW */
+  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:200; display:flex; align-items:flex-end; justify-content:center; opacity:0; pointer-events:none; transition:opacity 0.3s; }
+  .modal-overlay.aberto { opacity:1; pointer-events:all; }
+  .modal-box { background:#fff; border-radius:20px 20px 0 0; padding:24px 20px 36px; width:100%; max-width:580px; transform:translateY(40px); transition:transform 0.35s cubic-bezier(.34,1.2,.64,1); max-height:85vh; overflow-y:auto; }
+  .modal-overlay.aberto .modal-box { transform:translateY(0); }
+  .modal-titulo { font-size:1rem; font-family:Arial,sans-serif; font-weight:700; color:var(--verde); margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; }
+  .modal-fechar { background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--cinza); line-height:1; }
+  .preview-linha { display:flex; justify-content:space-between; align-items:flex-start; padding:10px 0; border-bottom:1px solid #f0ece6; gap:10px; }
+  .preview-linha:last-child { border-bottom:none; }
+  .preview-label { font-size:0.75rem; font-family:Arial,sans-serif; color:var(--cinza); text-transform:uppercase; letter-spacing:0.06em; flex-shrink:0; }
+  .preview-valor { font-size:0.9rem; font-family:Arial,sans-serif; color:var(--texto); text-align:right; font-weight:600; word-break:break-word; }
+  .preview-valor.destaque { color:var(--verde); font-size:1.05rem; }
+  .modal-btns { display:flex; gap:10px; margin-top:20px; }
+  .btn-confirmar { flex:1; padding:14px; background:linear-gradient(135deg,var(--verde-mid),var(--verde)); color:#fff; font-family:Arial,sans-serif; font-weight:700; font-size:0.95rem; border:none; border-radius:10px; cursor:pointer; }
+  .btn-voltar { padding:14px 18px; background:var(--fundo); color:var(--cinza); font-family:Arial,sans-serif; font-weight:600; font-size:0.9rem; border:1.5px solid var(--borda); border-radius:10px; cursor:pointer; }
+
+  /* BOTÃO GERAR */
+  .btn-gerar { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:24px; padding:16px; background:linear-gradient(135deg,var(--verde-mid),var(--verde)); color:white; font-size:0.97rem; font-family:Arial,sans-serif; font-weight:700; border:none; border-radius:12px; cursor:pointer; letter-spacing:0.05em; position:relative; overflow:hidden; transition:transform 0.15s,box-shadow 0.15s; box-shadow:0 4px 14px rgba(27,94,59,0.35); }
+  .btn-gerar:hover { transform:translateY(-1px); box-shadow:0 6px 18px rgba(27,94,59,0.4); }
+  .btn-gerar:active { transform:translateY(1px); box-shadow:none; }
+  .btn-gerar .ripple { position:absolute; border-radius:50%; background:rgba(255,255,255,0.3); transform:scale(0); animation:ripple 0.5s linear; pointer-events:none; }
+  @keyframes ripple { to{transform:scale(4);opacity:0} }
+  .btn-gerar.gerando { background:linear-gradient(135deg,#3a7d5e,var(--verde-mid)); pointer-events:none; }
+  .btn-icone { font-size:1.1rem; transition:transform 0.3s; }
+  .btn-gerar:hover .btn-icone { transform:translateY(-2px); }
+  .btn-limpar { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; margin-top:10px; padding:11px; background:transparent; color:var(--cinza); font-size:0.85rem; font-family:Arial,sans-serif; font-weight:600; border:1.5px solid var(--borda); border-radius:10px; cursor:pointer; transition:all 0.2s; }
+  .btn-limpar:hover { border-color:var(--verde-claro); color:var(--verde); background:#f0faf5; }
+  .aviso { font-size:0.75rem; font-family:Arial,sans-serif; color:var(--cinza); text-align:center; margin-top:10px; opacity:0.8; }
+
+  /* HISTÓRICO */
+  .hist-vazio { text-align:center; padding:30px 10px; font-family:Arial,sans-serif; color:var(--cinza); font-size:0.88rem; }
+  .hist-vazio span { font-size:2rem; display:block; margin-bottom:8px; }
+  .hist-item { background:var(--card); border-radius:12px; padding:14px 16px; margin-top:12px; box-shadow:0 2px 8px var(--sombra); border-left:4px solid var(--verde-claro); animation:fadeSlide 0.3s ease; }
+  .hist-item-topo { display:flex; justify-content:space-between; align-items:flex-start; }
+  .hist-nome { font-family:Arial,sans-serif; font-weight:700; font-size:0.92rem; color:var(--texto); }
+  .hist-tipo { font-size:0.7rem; font-family:Arial,sans-serif; padding:3px 8px; border-radius:20px; font-weight:600; }
+  .hist-tipo.contrato { background:#e8f5ee; color:var(--verde); }
+  .hist-tipo.comprovante { background:#fff8e6; color:#8a6a00; }
+  .hist-detalhes { margin-top:6px; font-family:Arial,sans-serif; font-size:0.8rem; color:var(--cinza); display:flex; flex-wrap:wrap; gap:10px; }
+  .hist-detalhe { display:flex; align-items:center; gap:4px; }
+  .hist-remover { background:none; border:none; font-size:0.8rem; color:var(--cinza); cursor:pointer; padding:2px 6px; border-radius:4px; transition:color 0.15s; }
+  .hist-remover:hover { color:var(--erro); }
+  .hist-limpar-tudo { display:block; margin:14px auto 0; padding:8px 20px; background:none; border:1.5px solid var(--borda); border-radius:8px; font-family:Arial,sans-serif; font-size:0.8rem; color:var(--cinza); cursor:pointer; transition:all 0.2s; }
+  .hist-limpar-tudo:hover { border-color:var(--erro); color:var(--erro); }
+
+  /* TOAST */
+  #toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--verde); color:white; padding:12px 24px; border-radius:30px; font-family:Arial,sans-serif; font-size:0.88rem; font-weight:600; box-shadow:0 4px 16px rgba(0,0,0,0.2); transition:transform 0.4s cubic-bezier(.34,1.56,.64,1),opacity 0.3s; opacity:0; z-index:999; white-space:nowrap; }
+  #toast.visivel { transform:translateX(-50%) translateY(0); opacity:1; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width:5px; }
+  ::-webkit-scrollbar-thumb { background:var(--verde-xclaro); border-radius:5px; }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="header-icone">🏠</span>
+  <h1>Kitnets Beth</h1>
+  <p>Rua Soldado Venceslau Spancesk · Campo Grande, RJ</p>
+  <div class="header-linha"></div>
+</header>
+
+<div class="abas">
+  <button class="aba ativa"  onclick="trocarAba('contrato',this)">📄 Contrato</button>
+  <button class="aba"        onclick="trocarAba('comprovante',this)">🧾 Comprovante</button>
+  <button class="aba"        onclick="trocarAba('historico',this)">🕘 Histórico</button>
+</div>
+
+<div id="toast"></div>
+
+<!-- MODAL PREVIEW CONTRATO -->
+<div class="modal-overlay" id="modal-contrato">
+  <div class="modal-box">
+    <div class="modal-titulo">
+      <span>📋 Confirmar dados</span>
+      <button class="modal-fechar" onclick="fecharModal('modal-contrato')">×</button>
+    </div>
+    <div id="preview-contrato-corpo"></div>
+    <div class="modal-btns">
+      <button class="btn-voltar" onclick="fecharModal('modal-contrato')">← Corrigir</button>
+      <button class="btn-confirmar" onclick="confirmarGerarContrato()">✅ Confirmar e baixar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PREVIEW COMPROVANTE -->
+<div class="modal-overlay" id="modal-comprovante">
+  <div class="modal-box">
+    <div class="modal-titulo">
+      <span>🧾 Confirmar dados</span>
+      <button class="modal-fechar" onclick="fecharModal('modal-comprovante')">×</button>
+    </div>
+    <div id="preview-comprovante-corpo"></div>
+    <div class="modal-btns">
+      <button class="btn-voltar" onclick="fecharModal('modal-comprovante')">← Corrigir</button>
+      <button class="btn-confirmar" onclick="confirmarGerarComprovante()">✅ Confirmar e baixar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ABA CONTRATO ===== -->
+<div id="painel-contrato" class="painel ativo">
+
+  <div class="card-secao">
+    <div class="secao-titulo">👤 Dados do Locatário</div>
+    <div class="campo-float" data-campo="c-nome">
+      <input type="text" id="c-nome" placeholder=" " oninput="validarCampoLive(this)">
+      <label>Nome completo *</label>
+      <span class="status-icone">✅</span>
+    </div>
+    <div class="msg-erro" id="err-c-nome">Campo obrigatório</div>
+
+    <div class="linha-dupla">
+      <div>
+        <div class="campo-float">
+          <input type="text" id="c-cpf" placeholder=" " maxlength="14" oninput="mascCPF(this);validarCampoLive(this)">
+          <label>CPF *</label>
+          <span class="status-icone">✅</span>
+        </div>
+        <div class="msg-erro" id="err-c-cpf">Campo obrigatório</div>
+      </div>
+      <div>
+        <div class="campo-float">
+          <input type="text" id="c-rg" placeholder=" ">
+          <label>RG</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="linha-dupla">
+      <div>
+        <div class="campo-float">
+          <input type="text" id="c-tel" placeholder=" " maxlength="15" oninput="mascTel(this);validarCampoLive(this)">
+          <label>Telefone *</label>
+          <span class="status-icone">✅</span>
+        </div>
+        <div class="msg-erro" id="err-c-tel">Campo obrigatório</div>
+      </div>
+      <div>
+        <div class="campo-float">
+          <input type="text" id="c-parente" placeholder=" ">
+          <label>Contato de parente</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="campo-float">
+      <input type="text" id="c-endant" placeholder=" ">
+      <label>Endereço anterior</label>
+    </div>
+  </div>
+
+  <div class="card-secao">
+    <div class="secao-titulo">🏡 Condições da Locação</div>
+
+    <div class="linha-dupla">
+      <div>
+        <div class="campo-float">
+          <input type="text" id="c-valor" placeholder=" " oninput="mascValor(this);validarCampoLive(this)">
+          <label>Valor aluguel (R$) *</label>
+          <span class="status-icone">✅</span>
+        </div>
+        <div class="msg-erro" id="err-c-valor">Campo obrigatório</div>
+      </div>
+      <div>
+        <div class="campo-float">
+          <input type="number" id="c-dia" placeholder=" " min="1" max="31" oninput="validarCampoLive(this)">
+          <label>Dia vencimento *</label>
+          <span class="status-icone">✅</span>
+        </div>
+        <div class="msg-erro" id="err-c-dia">Campo obrigatório</div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;">
+      <div style="font-size:0.75rem;font-family:Arial,sans-serif;color:var(--cinza);margin-bottom:8px;">Kitnet *</div>
+      <div class="kitnet-chips" id="chips-kitnet"></div>
+      <div class="msg-erro" id="err-c-kitnet" style="margin-top:6px;">Selecione uma kitnet</div>
+    </div>
+
+    <div class="linha-dupla">
+      <div>
+        <div class="campo-float">
+          <input type="date" id="c-datainicio" oninput="validarCampoLive(this)">
+          <label>Data de início *</label>
+          <span class="status-icone">✅</span>
+        </div>
+        <div class="msg-erro" id="err-c-datainicio">Campo obrigatório</div>
+      </div>
+      <div>
+        <div class="campo-float">
+          <input type="text" id="c-local" placeholder=" ">
+          <label>Local de assinatura</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-secao">
+    <div class="secao-titulo">🔑 Taxa Fiança</div>
+    <div class="campo-float">
+      <input type="text" id="c-valtaxa" placeholder=" " oninput="mascValor(this);validarCampoLive(this)">
+      <label>Valor da taxa fiança (R$) *</label>
+      <span class="status-icone">✅</span>
+    </div>
+    <div class="msg-erro" id="err-c-valtaxa">Campo obrigatório</div>
+
+    <div style="margin-top:14px;font-size:0.75rem;font-family:Arial,sans-serif;color:var(--cinza);margin-bottom:6px;">Situação do pagamento *</div>
+    <div class="taxa-opcoes">
+      <div class="taxa-opcao selecionada" onclick="selecionarTaxa('pago',this)"><span class="icone">✅</span> Já foi paga no ato da assinatura</div>
+      <div class="taxa-opcao" onclick="selecionarTaxa('parcelado',this)"><span class="icone">💳</span> Será paga junto ao primeiro aluguel</div>
+      <div class="taxa-opcao" onclick="selecionarTaxa('prazo',this)"><span class="icone">📅</span> Será paga em data acordada</div>
+    </div>
+    <div id="bloco-data-taxa">
+      <div class="campo-float" style="margin-top:10px;">
+        <input type="date" id="c-datatax">
+        <label>Data combinada para pagamento</label>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-gerar" onclick="abrirPreviewContrato(event)">
+    <span class="btn-icone">👁</span> Revisar e gerar contrato
+  </button>
+  <button class="btn-limpar" onclick="limparFormulario('contrato')">🗑 Limpar formulário</button>
+  <p class="aviso">Você poderá conferir os dados antes de baixar o PDF</p>
+</div>
+
+<!-- ===== ABA COMPROVANTE ===== -->
+<div id="painel-comprovante" class="painel">
+
+  <div class="card-secao">
+    <div class="secao-titulo">🧾 Dados do Pagamento</div>
+    <div class="campo-float">
+      <input type="text" id="p-nome" placeholder=" " oninput="validarCampoLive(this)">
+      <label>Nome do locatário *</label>
+      <span class="status-icone">✅</span>
+    </div>
+    <div class="msg-erro" id="err-p-nome">Campo obrigatório</div>
+
+    <div style="margin-top:14px;">
+      <div style="font-size:0.75rem;font-family:Arial,sans-serif;color:var(--cinza);margin-bottom:8px;">Kitnet (opcional)</div>
+      <div class="kitnet-chips" id="chips-comprovante"></div>
+    </div>
+
+    <div class="linha-dupla">
+      <div>
+        <div class="campo-float">
+          <input type="text" id="p-valor" placeholder=" " oninput="mascValor(this);validarCampoLive(this)">
+          <label>Valor pago (R$) *</label>
+          <span class="status-icone">✅</span>
+        </div>
+        <div class="msg-erro" id="err-p-valor">Campo obrigatório</div>
+      </div>
+      <div>
+        <div class="campo-float">
+          <input type="date" id="p-data" oninput="validarCampoLive(this)">
+          <label>Data do pagamento *</label>
+          <span class="status-icone">✅</span>
+        </div>
+        <div class="msg-erro" id="err-p-data">Campo obrigatório</div>
+      </div>
+    </div>
+
+    <div class="campo-float">
+      <input type="text" id="p-periodo" placeholder=" " oninput="validarCampoLive(this)">
+      <label>Referente ao mês/período *</label>
+      <span class="status-icone">✅</span>
+    </div>
+    <div class="msg-erro" id="err-p-periodo">Campo obrigatório</div>
+  </div>
+
+  <div class="card-secao">
+    <div class="secao-titulo">💳 Forma de Pagamento</div>
+    <div class="taxa-opcoes">
+      <div class="taxa-opcao selecionada" onclick="selecionarForma('Pix',this)"><span class="icone">📱</span> Pix</div>
+      <div class="taxa-opcao" onclick="selecionarForma('Dinheiro',this)"><span class="icone">💵</span> Dinheiro</div>
+      <div class="taxa-opcao" onclick="selecionarForma('Transferência bancária',this)"><span class="icone">🏦</span> Transferência bancária</div>
+    </div>
+    <div class="campo-float" style="margin-top:14px;">
+      <input type="text" id="p-obs" placeholder=" ">
+      <label>Observação (opcional)</label>
+    </div>
+  </div>
+
+  <button class="btn-gerar" onclick="abrirPreviewComprovante(event)">
+    <span class="btn-icone">👁</span> Revisar e gerar comprovante
+  </button>
+  <button class="btn-limpar" onclick="limparFormulario('comprovante')">🗑 Limpar formulário</button>
+  <p class="aviso">Você poderá conferir os dados antes de baixar o PDF</p>
+</div>
+
+<!-- ===== ABA HISTÓRICO ===== -->
+<div id="painel-historico" class="painel">
+  <div class="card-secao">
+    <div class="secao-titulo">🕘 Documentos Gerados</div>
+    <div id="historico-lista"></div>
+  </div>
+</div>
+
+<script>
+// ===== ESTADO =====
+let taxaSelecionada  = 'pago';
+let formaSelecionada = 'Pix';
+let kitnetSelecionada = '';
+let kitnetComprovante = '';
+
+// ===== KITNETS SALVAS =====
+const KITNETS_KEY = 'kitnets_beth_lista';
+const HIST_KEY    = 'kitnets_beth_historico';
+const RASCUNHO_C  = 'kitnets_beth_rascunho_contrato';
+const RASCUNHO_P  = 'kitnets_beth_rascunho_comprovante';
+
+function getKitnets() {
+  try { return JSON.parse(localStorage.getItem(KITNETS_KEY)||'[]'); } catch(e){ return []; }
+}
+function salvarKitnets(arr) {
+  localStorage.setItem(KITNETS_KEY, JSON.stringify(arr));
+}
+function getHistorico() {
+  try { return JSON.parse(localStorage.getItem(HIST_KEY)||'[]'); } catch(e){ return []; }
+}
+function salvarHistorico(arr) {
+  localStorage.setItem(HIST_KEY, JSON.stringify(arr));
+}
+
+// ===== RENDERIZAR CHIPS =====
+function renderChips() {
+  const lista = getKitnets();
+  ['chips-kitnet','chips-comprovante'].forEach((id, idx) => {
+    const wrap = document.getElementById(id);
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    lista.forEach(k => {
+      const chip = document.createElement('div');
+      const ativo = (idx===0 && kitnetSelecionada===k) || (idx===1 && kitnetComprovante===k);
+      chip.className = 'chip' + (ativo?' chip-ativo':'');
+      chip.innerHTML = k + (idx===0 ? '<span class="chip-remover" onclick="removerKitnet(event,\''+k+'\')">✕</span>':'');
+      chip.onclick = (e) => {
+        if (e.target.classList.contains('chip-remover')) return;
+        if (idx===0) { kitnetSelecionada = (kitnetSelecionada===k?'':k); }
+        else          { kitnetComprovante = (kitnetComprovante===k?'':k); }
+        renderChips();
+        salvarRascunho();
+      };
+      wrap.appendChild(chip);
+    });
+    // Botão adicionar
+    const add = document.createElement('div');
+    add.className = 'chip chip-add';
+    add.textContent = '+ Nova kitnet';
+    add.onclick = () => adicionarKitnet(idx===0?'kitnet':'comprovante');
+    wrap.appendChild(add);
+  });
+}
+
+function adicionarKitnet(origem) {
+  const nome = prompt('Nome da kitnet (ex: Kitnet 01 – Frente):');
+  if (!nome || !nome.trim()) return;
+  const lista = getKitnets();
+  if (lista.includes(nome.trim())) { mostrarToast('⚠️ Kitnet já cadastrada!'); return; }
+  lista.push(nome.trim());
+  salvarKitnets(lista);
+  if (origem==='kitnet') kitnetSelecionada = nome.trim();
+  else kitnetComprovante = nome.trim();
+  renderChips();
+}
+
+function removerKitnet(e, nome) {
+  e.stopPropagation();
+  if (!confirm('Remover "'+nome+'" da lista?')) return;
+  const lista = getKitnets().filter(k=>k!==nome);
+  salvarKitnets(lista);
+  if (kitnetSelecionada===nome) kitnetSelecionada='';
+  if (kitnetComprovante===nome) kitnetComprovante='';
+  renderChips();
+}
+
+// ===== RASCUNHO AUTOMÁTICO =====
+function salvarRascunho() {
+  const ids = ['c-nome','c-cpf','c-rg','c-tel','c-parente','c-endant','c-valor','c-dia','c-datainicio','c-local','c-valtaxa','c-datatax'];
+  const dados = {};
+  ids.forEach(id => { const el=document.getElementById(id); if(el) dados[id]=el.value; });
+  dados['taxa'] = taxaSelecionada;
+  dados['kitnet'] = kitnetSelecionada;
+  localStorage.setItem(RASCUNHO_C, JSON.stringify(dados));
+
+  const idsP = ['p-nome','p-valor','p-data','p-periodo','p-obs'];
+  const dadosP = {};
+  idsP.forEach(id => { const el=document.getElementById(id); if(el) dadosP[id]=el.value; });
+  dadosP['forma'] = formaSelecionada;
+  dadosP['kitnet'] = kitnetComprovante;
+  localStorage.setItem(RASCUNHO_P, JSON.stringify(dadosP));
+}
+
+function carregarRascunho() {
+  try {
+    const dados = JSON.parse(localStorage.getItem(RASCUNHO_C)||'{}');
+    Object.keys(dados).forEach(id => {
+      if (id==='taxa') { taxaSelecionada=dados[id]; }
+      else if (id==='kitnet') { kitnetSelecionada=dados[id]; }
+      else { const el=document.getElementById(id); if(el) el.value=dados[id]; }
+    });
+    // marcar opção taxa
+    document.querySelectorAll('#painel-contrato .taxa-opcao').forEach(o => o.classList.remove('selecionada'));
+    const mapa = {'pago':0,'parcelado':1,'prazo':2};
+    const opcoes = document.querySelectorAll('#painel-contrato .taxa-opcao');
+    if (opcoes[mapa[taxaSelecionada]]) opcoes[mapa[taxaSelecionada]].classList.add('selecionada');
+    if (taxaSelecionada==='prazo') document.getElementById('bloco-data-taxa').classList.add('aberto');
+  } catch(e){}
+  try {
+    const dadosP = JSON.parse(localStorage.getItem(RASCUNHO_P)||'{}');
+    Object.keys(dadosP).forEach(id => {
+      if (id==='forma') { formaSelecionada=dadosP[id]; }
+      else if (id==='kitnet') { kitnetComprovante=dadosP[id]; }
+      else { const el=document.getElementById(id); if(el) el.value=dadosP[id]; }
+    });
+    document.querySelectorAll('#painel-comprovante .taxa-opcao').forEach(o => o.classList.remove('selecionada'));
+    const mapaF = {'Pix':0,'Dinheiro':1,'Transferência bancária':2};
+    const opF = document.querySelectorAll('#painel-comprovante .taxa-opcao');
+    const idx = mapaF[formaSelecionada]??0;
+    if (opF[idx]) opF[idx].classList.add('selecionada');
+  } catch(e){}
+}
+
+// ===== VALIDAÇÃO LIVE =====
+function validarCampoLive(input) {
+  const wrap = input.closest('.campo-float');
+  if (!wrap) return;
+  if (input.value.trim()) {
+    wrap.classList.add('campo-ok');
+    wrap.classList.remove('campo-erro-live');
+  } else {
+    wrap.classList.remove('campo-ok');
+  }
+  salvarRascunho();
+}
+
+// ===== ABAS =====
+function trocarAba(qual, btn) {
+  document.querySelectorAll('.aba').forEach(a=>a.classList.remove('ativa'));
+  document.querySelectorAll('.painel').forEach(p=>{p.classList.remove('ativo');p.style.display='none';});
+  btn.classList.add('ativa');
+  const painel = document.getElementById('painel-'+qual);
+  painel.style.display='block';
+  requestAnimationFrame(()=>painel.classList.add('ativo'));
+  if (qual==='historico') renderHistorico();
+}
+
+// ===== TAXA / FORMA =====
+function selecionarTaxa(val,el) {
+  taxaSelecionada=val;
+  document.querySelectorAll('#painel-contrato .taxa-opcao').forEach(o=>o.classList.remove('selecionada'));
+  el.classList.add('selecionada');
+  const bloco=document.getElementById('bloco-data-taxa');
+  val==='prazo'?bloco.classList.add('aberto'):bloco.classList.remove('aberto');
+  salvarRascunho();
+}
+function selecionarForma(val,el) {
+  formaSelecionada=val;
+  document.querySelectorAll('#painel-comprovante .taxa-opcao').forEach(o=>o.classList.remove('selecionada'));
+  el.classList.add('selecionada');
+  salvarRascunho();
+}
+
+// ===== MÁSCARAS =====
+function mascCPF(i){ let v=i.value.replace(/\D/g,'').substring(0,11); v=v.replace(/(\d{3})(\d)/,'$1.$2'); v=v.replace(/(\d{3})(\d)/,'$1.$2'); v=v.replace(/(\d{3})(\d{1,2})$/,'$1-$2'); i.value=v; }
+function mascTel(i){ let v=i.value.replace(/\D/g,'').substring(0,11); if(v.length>10)v=v.replace(/^(\d{2})(\d{5})(\d{4})/,'($1) $2-$3'); else if(v.length>6)v=v.replace(/^(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3'); else if(v.length>2)v=v.replace(/^(\d{2})(\d{0,5})/,'($1) $2'); i.value=v; }
+function mascValor(i){ let v=i.value.replace(/\D/g,''); if(!v){i.value='';return;} v=(parseInt(v)/100).toFixed(2).replace('.',','); i.value=v; }
+
+// ===== VALIDAÇÃO =====
+function validar(campos) {
+  let ok=true;
+  campos.forEach(id=>{
+    const el=document.getElementById(id);
+    const err=document.getElementById('err-'+id);
+    const wrap=el?el.closest('.campo-float'):null;
+    if (!el||!el.value.trim()){
+      if(wrap) wrap.parentElement.classList.add('campo-erro');
+      if(err){err.style.display='block';err.style.animation='none';requestAnimationFrame(()=>err.style.animation='');}
+      ok=false;
+    } else {
+      if(wrap) wrap.parentElement.classList.remove('campo-erro');
+      if(err) err.style.display='none';
+    }
+  });
+  return ok;
+}
+
+// ===== RIPPLE =====
+function ripple(btn,e){
+  const r=document.createElement('span'); r.className='ripple';
+  const rect=btn.getBoundingClientRect(); const size=Math.max(rect.width,rect.height);
+  r.style.width=r.style.height=size+'px'; r.style.left=(e.clientX-rect.left-size/2)+'px'; r.style.top=(e.clientY-rect.top-size/2)+'px';
+  btn.appendChild(r); setTimeout(()=>r.remove(),600);
+}
+
+// ===== TOAST =====
+function mostrarToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('visivel'); setTimeout(()=>t.classList.remove('visivel'),2800); }
+
+// ===== MODAL =====
+function abrirModal(id){ document.getElementById(id).classList.add('aberto'); }
+function fecharModal(id){ document.getElementById(id).classList.remove('aberto'); }
+
+// ===== FORMATAÇÃO =====
+function fmtData(s){ if(!s) return '___/___/______'; const [y,m,d]=s.split('-'); return d+'/'+m+'/'+y; }
+
+// ===== VALOR POR EXTENSO =====
+function valorExtenso(str){
+  if(!str) return '';
+  const num=parseFloat(str.replace(',','.'));
+  if(isNaN(num)) return str;
+  const uni=['','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
+  const dez=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
+  const cen=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+  function pI(n){ if(n===0)return 'zero'; if(n===100)return 'cem'; let r='';
+    if(n>=1000){const m=Math.floor(n/1000);r+=(m===1?'mil':uni[m]+' mil');n%=1000;if(n>0)r+=' e ';}
+    if(n>=100){r+=cen[Math.floor(n/100)];n%=100;if(n>0)r+=' e ';}
+    if(n>=20){r+=dez[Math.floor(n/10)];n%=10;if(n>0)r+=' e '+uni[n];}
+    else if(n>0)r+=uni[n]; return r; }
+  const reais=Math.floor(num),cts=Math.round((num-reais)*100);
+  let t=pI(reais)+(reais===1?' real':' reais');
+  if(cts>0) t+=' e '+pI(cts)+(cts===1?' centavo':' centavos');
+  return t.charAt(0).toUpperCase()+t.slice(1);
+}
+
+// ===== LIMPAR FORMULÁRIO =====
+function limparFormulario(qual) {
+  if (!confirm('Limpar todos os campos?')) return;
+  if (qual==='contrato') {
+    ['c-nome','c-cpf','c-rg','c-tel','c-parente','c-endant','c-valor','c-dia','c-datainicio','c-local','c-valtaxa','c-datatax'].forEach(id=>{
+      const el=document.getElementById(id); if(el) el.value='';
+      const wrap=el?el.closest('.campo-float'):null;
+      if(wrap){ wrap.classList.remove('campo-ok','campo-erro-live'); }
+    });
+    taxaSelecionada='pago';
+    kitnetSelecionada='';
+    document.querySelectorAll('#painel-contrato .taxa-opcao').forEach((o,i)=>{ o.classList.toggle('selecionada',i===0); });
+    document.getElementById('bloco-data-taxa').classList.remove('aberto');
+    localStorage.removeItem(RASCUNHO_C);
+  } else {
+    ['p-nome','p-valor','p-data','p-periodo','p-obs'].forEach(id=>{
+      const el=document.getElementById(id); if(el) el.value='';
+      const wrap=el?el.closest('.campo-float'):null;
+      if(wrap){ wrap.classList.remove('campo-ok','campo-erro-live'); }
+    });
+    formaSelecionada='Pix';
+    kitnetComprovante='';
+    document.querySelectorAll('#painel-comprovante .taxa-opcao').forEach((o,i)=>{ o.classList.toggle('selecionada',i===0); });
+    localStorage.removeItem(RASCUNHO_P);
+  }
+  renderChips();
+  mostrarToast('🗑 Formulário limpo!');
+}
+
+// ===== PREVIEW CONTRATO =====
+function abrirPreviewContrato(e) {
+  if (!validar(['c-nome','c-cpf','c-tel','c-valor','c-dia','c-datainicio','c-valtaxa'])) return;
+  if (!kitnetSelecionada) {
+    const err=document.getElementById('err-c-kitnet');
+    err.style.display='block'; setTimeout(()=>err.style.display='none',3000); return;
+  }
+  ripple(e.currentTarget,e);
+  const v = {
+    nome:   document.getElementById('c-nome').value.trim(),
+    cpf:    document.getElementById('c-cpf').value.trim(),
+    rg:     document.getElementById('c-rg').value.trim()||'—',
+    tel:    document.getElementById('c-tel').value.trim(),
+    kitnet: kitnetSelecionada,
+    valor:  document.getElementById('c-valor').value.trim(),
+    dia:    document.getElementById('c-dia').value.trim(),
+    inicio: fmtData(document.getElementById('c-datainicio').value),
+    taxa:   document.getElementById('c-valtaxa').value.trim(),
+    situTaxa: taxaSelecionada==='pago'?'Paga no ato':taxaSelecionada==='parcelado'?'Junto ao 1º aluguel':'Em data acordada',
+  };
+  const corpo = document.getElementById('preview-contrato-corpo');
+  const linhas = [
+    ['Locatário', v.nome, true],
+    ['CPF', v.cpf],
+    ['RG', v.rg],
+    ['Telefone', v.tel],
+    ['Kitnet', v.kitnet],
+    ['Valor do aluguel', 'R$ '+v.valor],
+    ['Vencimento', 'Todo dia '+v.dia],
+    ['Início', v.inicio],
+    ['Taxa fiança', 'R$ '+v.taxa+' · '+v.situTaxa],
+  ];
+  corpo.innerHTML = linhas.map(([l,val,dest])=>
+    `<div class="preview-linha"><span class="preview-label">${l}</span><span class="preview-valor${dest?' destaque':''}">${val}</span></div>`
+  ).join('');
+  abrirModal('modal-contrato');
+}
+
+// ===== PREVIEW COMPROVANTE =====
+function abrirPreviewComprovante(e) {
+  if (!validar(['p-nome','p-valor','p-data','p-periodo'])) return;
+  ripple(e.currentTarget,e);
+  const v = {
+    nome:    document.getElementById('p-nome').value.trim(),
+    kitnet:  kitnetComprovante||'—',
+    valor:   document.getElementById('p-valor').value.trim(),
+    data:    fmtData(document.getElementById('p-data').value),
+    periodo: document.getElementById('p-periodo').value.trim(),
+    forma:   formaSelecionada,
+  };
+  const corpo = document.getElementById('preview-comprovante-corpo');
+  const linhas = [
+    ['Locatário', v.nome, true],
+    ['Kitnet', v.kitnet],
+    ['Valor pago', 'R$ '+v.valor, true],
+    ['Data', v.data],
+    ['Referente a', v.periodo],
+    ['Forma', v.forma],
+  ];
+  corpo.innerHTML = linhas.map(([l,val,dest])=>
+    `<div class="preview-linha"><span class="preview-label">${l}</span><span class="preview-valor${dest?' destaque':''}">${val}</span></div>`
+  ).join('');
+  abrirModal('modal-comprovante');
+}
+
+// ===== HISTÓRICO =====
+function adicionarHistorico(tipo, dados) {
+  const hist = getHistorico();
+  hist.unshift({ tipo, dados, data: new Date().toLocaleString('pt-BR') });
+  if (hist.length > 30) hist.splice(30);
+  salvarHistorico(hist);
+}
+function renderHistorico() {
+  const hist = getHistorico();
+  const wrap = document.getElementById('historico-lista');
+  if (!hist.length) {
+    wrap.innerHTML = '<div class="hist-vazio"><span>📂</span>Nenhum documento gerado ainda.</div>'; return;
+  }
+  wrap.innerHTML = hist.map((h,i) => `
+    <div class="hist-item">
+      <div class="hist-item-topo">
+        <span class="hist-nome">${h.dados.nome}</span>
+        <span class="hist-tipo ${h.tipo}">${h.tipo==='contrato'?'📄 Contrato':'🧾 Comprovante'}</span>
+      </div>
+      <div class="hist-detalhes">
+        ${h.dados.kitnet?`<span class="hist-detalhe">🏠 ${h.dados.kitnet}</span>`:''}
+        ${h.dados.valor?`<span class="hist-detalhe">💰 R$ ${h.dados.valor}</span>`:''}
+        ${h.dados.periodo?`<span class="hist-detalhe">📅 ${h.dados.periodo}</span>`:''}
+        <span class="hist-detalhe">🕐 ${h.data}</span>
+      </div>
+      <button class="hist-remover" onclick="removerHistorico(${i})">✕ remover</button>
+    </div>
+  `).join('');
+  wrap.innerHTML += `<button class="hist-limpar-tudo" onclick="limparHistorico()">🗑 Limpar todo o histórico</button>`;
+}
+function removerHistorico(i) {
+  const hist=getHistorico(); hist.splice(i,1); salvarHistorico(hist); renderHistorico();
+}
+function limparHistorico() {
+  if (!confirm('Apagar todo o histórico?')) return;
+  salvarHistorico([]); renderHistorico(); mostrarToast('🗑 Histórico apagado!');
+}
+
+// ===== CONFIRMAR GERAR CONTRATO =====
+function confirmarGerarContrato() {
+  fecharModal('modal-contrato');
+  const nome     = document.getElementById('c-nome').value.trim().toUpperCase();
+  const cpf      = document.getElementById('c-cpf').value.trim();
+  const rg       = document.getElementById('c-rg').value.trim()||'—';
+  const tel      = document.getElementById('c-tel').value.trim();
+  const parente  = document.getElementById('c-parente').value.trim()||'—';
+  const endant   = document.getElementById('c-endant').value.trim()||'—';
+  const valor    = document.getElementById('c-valor').value.trim();
+  const dia      = document.getElementById('c-dia').value.trim();
+  const kitnet   = kitnetSelecionada||'Kitnet';
+  const datainicio = document.getElementById('c-datainicio').value;
+  const local    = document.getElementById('c-local').value.trim()||'Campo Grande, RJ';
+  const datatax  = document.getElementById('c-datatax').value;
+  const valtaxa  = document.getElementById('c-valtaxa').value.trim();
+  const valtaxaExt = valorExtenso(valtaxa);
+  const valTaxaFmt = 'R$ '+valtaxa+' ('+valtaxaExt+')';
+
+  const textoTaxa = taxaSelecionada==='pago'
+    ? 'A taxa fiança no valor de '+valTaxaFmt+' foi paga no ato da assinatura deste contrato, quitando integralmente a obrigação do(a) LOCATÁRIO(A).\n\nEsta taxa possui caráter de garantia locatícia, não sendo considerada adiantamento de aluguel, e é não reembolsável.'
+    : taxaSelecionada==='parcelado'
+    ? 'A taxa fiança no valor de '+valTaxaFmt+' será paga pelo(a) LOCATÁRIO(A) juntamente com o pagamento do primeiro aluguel, devendo ser quitada impreterivelmente até a data de vencimento do primeiro mês de locação.\n\nEsta taxa possui caráter de garantia locatícia, não sendo considerada adiantamento de aluguel, sendo não reembolsável em qualquer hipótese.'
+    : 'A taxa fiança no valor de '+valTaxaFmt+' deverá ser paga pelo(a) LOCATÁRIO(A) até o dia '+(datatax?fmtData(datatax):'___/___/______')+', data acordada entre as partes. O não pagamento até essa data constituirá inadimplência.\n\nEsta taxa possui caráter de garantia locatícia, não sendo considerada adiantamento de aluguel, sendo não reembolsável em qualquer hipótese.';
+
+  const { jsPDF }=window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a4'});
+  const margL=20,margR=20,largUtil=210-margL-margR;
+  let y=20;
+  doc.setFillColor(45,106,79); doc.rect(0,0,210,14,'F');
+  doc.setTextColor(255,255,255); doc.setFontSize(10); doc.setFont('helvetica','bold');
+  doc.text('CONTRATO DE LOCAÇÃO RESIDENCIAL – KITNET',105,9,{align:'center'});
+  doc.setTextColor(30,30,30); y=26;
+  function titulo(t){ doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(45,106,79);doc.text(t,margL,y);y+=5;doc.setTextColor(30,30,30);doc.setFont('helvetica','normal');doc.setFontSize(10); }
+  function linha(label,val){ doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text(label,margL,y);doc.setFont('helvetica','normal');doc.text(val,margL+doc.getTextWidth(label)+2,y);y+=6.5; }
+  function bloco(txt){ doc.setFont('helvetica','normal');doc.setFontSize(9.5);const ls=doc.splitTextToSize(txt,largUtil);doc.text(ls,margL,y);y+=ls.length*5+2; }
+  function sep(){ doc.setDrawColor(180,180,180);doc.line(margL,y,210-margR,y);y+=4; }
+  titulo('LOCADORA'); linha('Nome:','Elizabeth Pacheco da Silva'); linha('CPF:','044.584.227-07'); linha('Contato:','(21) 98005-1931'); sep();
+  titulo('LOCATÁRIO(A)'); linha('Nome:',nome); y-=6.5;
+  doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text('CPF:',margL,y);doc.setFont('helvetica','normal');doc.text(cpf,margL+doc.getTextWidth('CPF:')+2,y);
+  doc.setFont('helvetica','bold');doc.text('RG:',margL+60,y);doc.setFont('helvetica','normal');doc.text(rg,margL+60+doc.getTextWidth('RG:')+2,y);y+=6.5;
+  linha('Telefone:',tel+'   Contato de parente: '+parente); linha('Endereço anterior:',endant); sep();
+  titulo('IMÓVEL'); bloco('Kitnet: '+kitnet+'\nLocalizada na Rua Soldado Venceslau Spancesk, próximo à Estrada da Cachamorra (altura McDonald\'s), Campo Grande, Rio de Janeiro.'); sep();
+  titulo('CONDIÇÕES FINANCEIRAS'); linha('Valor do aluguel:','R$ '+valor+' ('+valorExtenso(valor)+')'); linha('Vencimento:','Todo dia '+dia+' de cada mês'); linha('Início da locação:',fmtData(datainicio)); sep();
+  const clausulas=[
+    ['1. OBJETO DA LOCAÇÃO','O presente contrato tem por objeto a locação residencial da kitnet descrita acima, incluindo suas áreas internas e uso compartilhado de áreas externas, quando houver.'],
+    ['2. PRAZO DA LOCAÇÃO','Prazo mínimo de 6 (seis) meses. Após esse período, a locação será renovada automaticamente por prazo indeterminado, podendo ser rescindida por qualquer das partes mediante aviso prévio.'],
+    ['3. PAGAMENTO','O aluguel deverá ser pago até a data estipulada. O não pagamento na data correta acarretará, a partir do dia seguinte, a incidência de multa de 10% sobre o valor do aluguel, acrescida de juros diários até a quitação.\n\nA entrega das chaves somente ocorrerá após o pagamento do primeiro aluguel e da taxa fiança prevista neste contrato.'],
+    ['3.1. TAXA FIANÇA',textoTaxa],
+    ['4. ÁGUA E LUZ','Estão inclusos no valor da locação, desde que utilizados de forma consciente. O uso excessivo poderá gerar cobrança adicional.'],
+    ['5. REGRAS DO IMÓVEL','• Proibido sublocar ou dividir o imóvel sem autorização da locadora.\n• Proibido alterar estrutura, paredes, instalações hidráulicas ou elétricas.\n• Proibido barulho após 22h.\n• Proibido o uso de drogas ilícitas dentro do imóvel.\n• Proibido manter animais sem autorização prévia da locadora.'],
+    ['6. MANUTENÇÃO E ZELO','O locatário deverá comunicar imediatamente qualquer problema no imóvel. Danos causados por mau uso serão de responsabilidade do locatário.'],
+    ['7. VISTORIA DE ENTRADA E SAÍDA','Será realizada vistoria com registro fotográfico no início e no término da locação. O imóvel deverá ser devolvido limpo, sem danos e sem lixo.'],
+    ['8. RESCISÃO POR INADIMPLÊNCIA','O atraso no pagamento do aluguel por período superior a 15 (quinze) dias, sem retorno ou justificativa por parte do(a) LOCATÁRIO(a), autoriza a LOCADORA a iniciar o processo de desocupação do imóvel.'],
+    ['9. VENDA DO IMÓVEL','Em caso de venda do imóvel durante a vigência deste contrato, o(a) LOCATÁRIO(a) compromete-se a desocupar a kitnet no prazo de 30 (trinta) dias, contados a partir da comunicação formal da LOCADORA, não sendo devida qualquer indenização, abatimento ou multa rescisória.'],
+    ['10. ASSINATURA DIGITAL','As partes reconhecem como válida e eficaz a assinatura eletrônica deste contrato, realizada por meio da plataforma Autentique, produzindo os mesmos efeitos jurídicos da assinatura manuscrita, nos termos da legislação brasileira vigente.'],
+  ];
+  clausulas.forEach(([tit,txt])=>{ if(y>250){doc.addPage();y=20;} titulo(tit);bloco(txt);y+=2; });
+  if(y>230){doc.addPage();y=20;} y+=6;sep();
+  doc.setFont('helvetica','normal');doc.setFontSize(9.5);
+  doc.text('Local e data: '+local+', '+fmtData(datainicio),margL,y); y+=14;
+  doc.line(margL,y,margL+70,y); doc.line(210-margR-70,y,210-margR,y); y+=5;
+  doc.setFont('helvetica','bold');doc.setFontSize(8.5);
+  doc.text('LOCADORA – Elizabeth Pacheco da Silva',margL,y);
+  doc.text('LOCATÁRIO(A) – '+nome,210-margR-70,y); y+=14;
+  doc.setFont('helvetica','italic');doc.setFontSize(7.5);doc.setTextColor(150,150,150);
+  doc.text('Documento gerado em '+new Date().toLocaleDateString('pt-BR'),105,y,{align:'center'});
+  doc.save('Contrato_'+nome.split(' ')[0]+'_'+fmtData(datainicio).replace(/\//g,'-')+'.pdf');
+
+  adicionarHistorico('contrato',{ nome: document.getElementById('c-nome').value.trim(), kitnet, valor, periodo: fmtData(datainicio) });
+  mostrarToast('✅ Contrato gerado com sucesso!');
+  setTimeout(()=>{ if(confirm('Contrato gerado! Deseja limpar o formulário para um novo?')) limparFormulario('contrato'); },500);
+}
+
+// ===== CONFIRMAR GERAR COMPROVANTE =====
+function confirmarGerarComprovante() {
+  fecharModal('modal-comprovante');
+  const nome    = document.getElementById('p-nome').value.trim().toUpperCase();
+  const kitnet  = kitnetComprovante||'—';
+  const valor   = document.getElementById('p-valor').value.trim();
+  const data    = document.getElementById('p-data').value;
+  const periodo = document.getElementById('p-periodo').value.trim();
+  const obs     = document.getElementById('p-obs').value.trim();
+  const { jsPDF }=window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a4'});
+  const margL=25,margR=25,largUtil=210-margL-margR; let y=20;
+  doc.setFillColor(45,106,79); doc.rect(0,0,210,40,'F');
+  doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(16);
+  doc.text('COMPROVANTE DE PAGAMENTO',105,16,{align:'center'});
+  doc.setFontSize(9); doc.setFont('helvetica','normal');
+  doc.text('Kitnets Beth · Rua Soldado Venceslau Spancesk · Campo Grande, RJ',105,25,{align:'center'});
+  doc.text('Emitido em: '+new Date().toLocaleDateString('pt-BR'),105,33,{align:'center'});
+  y=56; doc.setTextColor(30,30,30);
+  doc.setFillColor(247,245,240); doc.setDrawColor(82,183,136); doc.setLineWidth(0.5);
+  doc.roundedRect(margL,y-6,largUtil,90,4,4,'FD'); y+=4;
+  function campo(label,val,destaque){
+    doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(100,100,100);
+    doc.text(label.toUpperCase(),margL+8,y);y+=5;
+    if(destaque){doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(45,106,79);}
+    else{doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(30,30,30);}
+    doc.text(val,margL+8,y);doc.setTextColor(30,30,30);y+=destaque?10:8;
+  }
+  campo('Locatário',nome); campo('Imóvel / Kitnet',kitnet); campo('Referente a',periodo);
+  campo('Valor Pago','R$ '+valor+'   ('+valorExtenso(valor)+')',true);
+  campo('Forma de pagamento',formaSelecionada); campo('Data do pagamento',fmtData(data));
+  if(obs) campo('Observação',obs);
+  y+=10; doc.setDrawColor(150,150,150); doc.line(margL,y,margL+80,y); y+=5;
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(100,100,100);
+  doc.text('Assinatura da Locadora – Elizabeth Pacheco da Silva',margL,y); y+=20;
+  doc.setFont('helvetica','italic');doc.setFontSize(7.5);doc.setTextColor(170,170,170);
+  const av=doc.splitTextToSize('Este comprovante é um documento de quitação do valor acima especificado. Guarde para sua segurança.',largUtil);
+  doc.text(av,105,y,{align:'center'});
+  doc.save('Comprovante_'+nome.split(' ')[0]+'_'+fmtData(data).replace(/\//g,'-')+'.pdf');
+
+  adicionarHistorico('comprovante',{ nome: document.getElementById('p-nome').value.trim(), kitnet, valor, periodo });
+  mostrarToast('✅ Comprovante gerado com sucesso!');
+  setTimeout(()=>{ if(confirm('Comprovante gerado! Deseja limpar o formulário para um novo?')) limparFormulario('comprovante'); },500);
+}
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+  carregarRascunho();
+  renderChips();
+  // Salvar rascunho ao digitar em qualquer campo
+  document.querySelectorAll('input').forEach(el => {
+    el.addEventListener('input', salvarRascunho);
+  });
+});
+</script>
+</body>
+</html>
