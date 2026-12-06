@@ -3,7 +3,7 @@ import { q, HOJE } from "@/lib/db";
 import { exigirUsuario } from "@/lib/auth";
 import { receitaMensal } from "@/lib/metricas";
 import { brl, dataBR, mesCurto } from "@/lib/format";
-import { Kpi } from "@/components/Kpi";
+import { Kpi, FaixaKpi } from "@/components/Kpi";
 import { GraficoReceita, GraficoPizza, GraficoLinha } from "@/components/Graficos";
 import { Imprimir } from "@/components/Imprimir";
 
@@ -68,13 +68,13 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
   const taxaReceb = n(k.previsto) ? Math.round((n(k.previsto_pago) / n(k.previsto)) * 100) : null;
   const pontPct = n(k.pagos_venc) ? Math.round((n(k.pontuais) / n(k.pagos_venc)) * 100) : null;
   const ocup = n(k.kitnets) ? Math.round((n(k.ocupadas) / n(k.kitnets)) * 100) : 0;
-  const CORES = ["#2d6a4f", "#52b788", "#95d5b2", "#d8a14b", "#9a8c7a"];
+  const CORES = ["#2340c8", "#ff6a3d", "#16171b", "#8a8c94", "#d9d6cc"];
   const Lista = ({ titulo, itens, vazio, extra }: { titulo: string; itens: Linha[]; vazio: string; extra: (l: Linha) => string }) => (
     <div className="card">
-      <h3 className="mb-2 font-bold">{titulo} <span className="text-black/40">({itens.length})</span></h3>
-      {itens.length === 0 ? <p className="text-sm text-black/50">{vazio}</p> : (
+      <h3 className="mb-2 flex items-center gap-2 font-bold">{titulo} <span className="contagem">{itens.length}</span></h3>
+      {itens.length === 0 ? <p className="text-sm text-tinta2">{vazio}</p> : (
         <table className="tabela"><tbody>
-          {itens.map((l, i) => <tr key={i}><td><div className="font-medium">{l.inquilino}</div><div className="text-xs text-black/50">{l.kitnet} · {extra(l)}</div></td><td className="text-right font-semibold tabular-nums">{brl(l.valor)}</td></tr>)}
+          {itens.map((l, i) => <tr key={i}><td><div className="font-medium">{l.inquilino}</div><div className="text-xs text-tinta2">{l.kitnet} · {extra(l)}</div></td><td className="text-right font-semibold tabular-nums">{brl(l.valor)}</td></tr>)}
         </tbody></table>
       )}
     </div>
@@ -83,48 +83,49 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="h1">Relatórios</h1><p className="text-sm text-black/55">{rot}: {dataBR(k.ini)} a {dataBR(k.fim)}</p></div>
+        <div><h1 className="titulo-tela">Relatórios</h1><p className="text-sm text-tinta2">{rot}: {dataBR(k.ini)} a {dataBR(k.fim)}</p></div>
         <div className="flex flex-wrap gap-2 print:hidden">
           {Object.entries(PERIODOS).map(([key, [r]]) => (
-            <Link key={key} href={`/relatorios?p=${key}`} className={`badge px-3 py-1.5 text-sm ${key === p ? "bg-verde-600 text-white" : "bg-white ring-1 ring-black/10"}`}>{r}</Link>
+            <Link key={key} href={`/relatorios?p=${key}`} className="filtro" aria-current={key === p}>{r}</Link>
           ))}
           <Imprimir />
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="space-y-3"><FaixaKpi>
         <Kpi titulo="Recebido" valor={brl(k.recebido)} detalhe={`${k.n_pagos} pagamento(s)`} tom="bom" />
         <Kpi titulo="Previsto (vencimentos)" valor={brl(k.previsto)} detalhe={taxaReceb == null ? "—" : `${taxaReceb}% já recebido`} />
-        <Kpi titulo="Pontualidade" valor={pontPct == null ? "—" : `${pontPct}%`} detalhe="pagos até o vencimento" tom={pontPct != null && pontPct < 70 ? "alerta" : "bom"} />
+        <Kpi titulo="Pontualidade" valor={pontPct == null ? "Sem dados" : `${pontPct}%`} detalhe={pontPct == null ? "nenhum vencimento pago no período" : "pagos até o vencimento"} tom={pontPct != null && pontPct < 70 ? "alerta" : "bom"} />
         <Kpi titulo="Em atraso (total)" valor={brl(k.atraso_total)} detalhe={`${atrasados.length} cobrança(s)`} tom={n(k.atraso_total) ? "ruim" : "bom"} />
+</FaixaKpi><FaixaKpi>
         <Kpi titulo="Ocupação" valor={`${ocup}%`} detalhe={`${k.ocupadas}/${k.kitnets} kitnets`} />
         <Kpi titulo="Inquilinos ativos" valor={k.inquilinos} detalhe={`aluguel médio ${brl(k.ticket)}`} />
         <Kpi titulo="Permanência média" valor={`${Number(k.permanencia).toFixed(1)} meses`} />
         <Kpi titulo="Entradas / saídas" valor={`${k.entradas} / ${k.saidas}`} detalhe="no período" />
-      </div>
+</FaixaKpi></div>
 
       <section className="grid gap-4 lg:grid-cols-3">
-        <Lista titulo="✅ Recebidos" itens={recebidos} vazio="Nenhum pagamento no período." extra={(l) => `${dataBR(l.data)} · ${l.forma ?? ""}`} />
-        <Lista titulo="⏳ Ainda vão vencer" itens={vencendo} vazio="Nada vencendo até o fim do período." extra={(l) => `vence ${dataBR(l.data)}`} />
-        <Lista titulo="⚠️ Atrasados" itens={atrasados} vazio="Ninguém em atraso. 🎉" extra={(l) => `venceu ${dataBR(l.data)} · ${l.dias}d`} />
+        <Lista titulo="Recebidos" itens={recebidos} vazio="Nenhum pagamento no período." extra={(l) => `${dataBR(l.data)} · ${l.forma ?? ""}`} />
+        <Lista titulo="Ainda vão vencer" itens={vencendo} vazio="Nada vencendo até o fim do período." extra={(l) => `vence ${dataBR(l.data)}`} />
+        <Lista titulo="Atrasados" itens={atrasados} vazio="Ninguém em atraso." extra={(l) => `venceu ${dataBR(l.data)} · ${l.dias}d`} />
       </section>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <section className="card lg:col-span-2"><h2 className="mb-3 font-bold">Receita — 12 meses</h2><GraficoReceita dados={receita} /></section>
-        <section className="card"><h2 className="mb-3 font-bold">Formas de pagamento</h2>
+        <section className="card lg:col-span-2"><h2 className="titulo-secao mb-3">Receita dos últimos 12 meses</h2><GraficoReceita dados={receita} /></section>
+        <section className="card"><h2 className="titulo-secao mb-3">Formas de pagamento</h2>
           <GraficoPizza dados={formas.map((f, i) => ({ nome: f.forma, valor: f.n, cor: CORES[i % CORES.length] }))} /></section>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="card"><h2 className="mb-3 font-bold">Pontualidade por mês</h2>
-          <GraficoLinha percent chave="pct" nome="Em dia" dados={pont.map((x) => ({ mes: mesCurto(x.mes), pct: Number(x.pct) }))} /></section>
-        <section className="card"><h2 className="mb-2 font-bold">Por kitnet — últimos 12 meses</h2>
+        <section className="card"><h2 className="titulo-secao mb-3">Pontualidade por mês</h2>
+          <GraficoLinha percent chave="pct" nome="Em dia" dados={pont.map((x) => ({ mes: mesCurto(x.mes), pct: Number(x.pct) }))} /><p className="mt-2 text-meta text-tinta2">Percentual de aluguéis pagos até o vencimento, por mês de vencimento.</p></section>
+        <section className="card"><h2 className="titulo-secao mb-2">Por kitnet, últimos 12 meses</h2>
           <table className="tabela"><thead><tr><th>Kitnet</th><th className="text-right">Meses</th><th className="text-right">Recebido</th></tr></thead>
             <tbody>{porKitnet.map((x) => <tr key={x.kitnet}><td>{x.kitnet}</td><td className="text-right tabular-nums">{x.meses_ocupada}</td><td className="text-right font-semibold tabular-nums">{brl(x.recebido)}</td></tr>)}</tbody></table>
         </section>
       </div>
       {mov.length > 0 && (
-        <section className="card"><h2 className="mb-2 font-bold">Entradas e saídas no período</h2>
-          <table className="tabela"><tbody>{mov.map((m, i) => <tr key={i}><td><span className={`badge ${m.tipo === "Entrada" ? "bg-verde-100 text-verde-700" : "bg-red-100 text-red-800"}`}>{m.tipo}</span></td><td>{m.inquilino}</td><td>{m.kitnet}</td><td>{dataBR(m.data)}</td><td className="text-black/50">{m.motivo ?? ""}</td></tr>)}</tbody></table>
+        <section className="card"><h2 className="titulo-secao mb-2">Entradas e saídas no período</h2>
+          <table className="tabela"><tbody>{mov.map((m, i) => <tr key={i}><td><span className={`badge ${m.tipo === "Entrada" ? "bg-pago-bg text-pago" : "bg-atraso-bg text-atraso"}`}>{m.tipo}</span></td><td>{m.inquilino}</td><td>{m.kitnet}</td><td>{dataBR(m.data)}</td><td className="text-tinta2">{m.motivo ?? ""}</td></tr>)}</tbody></table>
         </section>
       )}
     </div>

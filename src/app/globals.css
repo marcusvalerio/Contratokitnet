@@ -1,27 +1,62 @@
 @import "tailwindcss";
 
+/* GeraKitnet: placa esmaltada de número de porta + talão de recibo.
+   Tokens definidos pela banca (contraste AA conferido sobre #FFFFFF). */
 @theme {
-  --color-verde-50: #effaf4;
-  --color-verde-100: #d8f3e3;
-  --color-verde-200: #b3e6ca;
-  --color-verde-500: #40916c;
-  --color-verde-600: #2d6a4f;
-  --color-verde-700: #23543f;
-  --color-verde-900: #12301f;
-  --color-areia: #f7f5f0;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-cal: #efede6;
+  --color-raso: #f7f6f2;
+  --color-tinta: #16171b;
+  --color-tinta2: #5b5d66;
+  --color-azul: #2340c8;
+  --color-azul-escuro: #1a309a;
+  --color-azul-claro: #e9ecfb;
+  --color-coral: #ff6a3d;
+  --color-atraso: #b3261e;
+  --color-atraso-bg: #fce8e6;
+  --color-pago: #1e7a46;
+  --color-pago-bg: #e3f2e8;
+  --color-alerta: #7a4e00;
+  --color-alerta-bg: #fff0c7;
+  --color-whats: #25d366;
+  --color-whats-tinta: #0b2e17;
+  --color-borda: #d9d6cc;
+  --color-linha: #e8e6df;
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --text-meta: 13px;
+  --text-meta--line-height: 18px;
+  --ease-placa: cubic-bezier(.2, .8, .2, 1);
 }
 
-body { background: var(--color-areia); color: #1c2420; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--color-cal); color: var(--color-tinta); font: 400 15px/22px var(--font-sans); font-variation-settings: "wdth" 100; -webkit-tap-highlight-color: transparent; }
+.tabular, td, .kpi-valor { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid var(--color-azul); outline-offset: 2px; }
 
-@utility card { @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5; }
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition active:scale-[.98] disabled:opacity-50; }
-@utility btn-primary { @apply btn bg-verde-600 text-white hover:bg-verde-700; }
-@utility btn-ghost { @apply btn bg-white text-verde-700 ring-1 ring-verde-200 hover:bg-verde-50; }
-@utility btn-danger { @apply btn bg-white text-red-700 ring-1 ring-red-200 hover:bg-red-50; }
-@utility btn-whats { @apply btn bg-[#25D366] text-white hover:brightness-95; }
-@utility input { @apply w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-[15px] outline-none focus:border-verde-500 focus:ring-2 focus:ring-verde-100; }
-@utility label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-black/55; }
-@utility h1 { @apply text-2xl font-bold tracking-tight text-verde-900; }
-@utility badge { @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold; }
-@utility tabela { width: 100%; font-size: .875rem; & th { @apply border-b border-black/5 px-3 py-2 text-left text-xs font-semibold uppercase text-black/50; } & td { @apply border-b border-black/5 px-3 py-2.5; } }
+@utility titulo-tela { font-size: 32px; line-height: 36px; font-weight: 800; font-variation-settings: "wdth" 125; letter-spacing: -.01em; }
+@utility titulo-secao { font-size: 20px; line-height: 26px; font-weight: 800; font-variation-settings: "wdth" 125; }
+@utility mono { font-family: var(--font-mono); font-weight: 500; letter-spacing: 0; }
+@utility contagem { font-family: var(--font-mono); font-weight: 500; font-size: 13px; line-height: 18px; padding: 1px 6px; border: 1px solid var(--color-borda); border-radius: 4px; color: var(--color-tinta2); background: var(--color-raso); }
+@utility card { background: #fff; border: 1px solid var(--color-borda); border-radius: 10px; padding: 16px; }
+@utility btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 8px; font-weight: 600; font-size: 15px; white-space: nowrap; transition: transform 90ms var(--ease-placa), background-color 150ms; &:active { transform: scale(.96); } &:disabled { opacity: .5; } }
+@utility btn-primary { @apply btn bg-azul text-white hover:bg-azul-escuro; }
+@utility btn-ghost { @apply btn bg-white text-tinta border border-borda hover:bg-raso; }
+@utility btn-recebi { @apply btn bg-white text-azul border-2 border-azul hover:bg-azul-claro; }
+@utility btn-danger { @apply btn bg-white text-atraso border border-borda hover:bg-atraso-bg; }
+@utility btn-whats { @apply btn bg-whats text-whats-tinta hover:brightness-95; }
+@utility input { width: 100%; min-height: 48px; border-radius: 8px; border: 1px solid var(--color-borda); background: #fff; padding: 10px 12px; font-size: 16px; outline: none; &:focus { border-color: var(--color-azul); box-shadow: 0 0 0 3px var(--color-azul-claro); } }
+@utility label { display: block; margin-bottom: 4px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--color-tinta2); }
+@utility h1 { @apply titulo-tela; }
+@utility badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 4px; padding: 2px 6px; font-size: 13px; line-height: 18px; font-weight: 600; }
+@utility tabela { width: 100%; font-size: 15px; & th { @apply border-b border-linha px-3 py-2 text-left text-meta font-semibold text-tinta2; } & td { @apply border-b border-linha px-3 py-2.5; } }
+@utility filtro { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 8px; font-weight: 600; font-size: 15px; border: 1px solid var(--color-borda); background: #fff; white-space: nowrap; &[aria-current="true"] { background: var(--color-tinta); border-color: var(--color-tinta); color: #fff; } }
+
+@keyframes entra { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes chip { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+.entra { animation: entra 220ms var(--ease-placa) both; }
+.chip-entra { animation: chip 160ms var(--ease-placa) both; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 100ms !important; animation-name: none !important; transition-duration: 100ms !important; }
+  .btn:active { transform: none; }
+}
+@media print { aside, nav, header, .print\:hidden { display: none !important; } body { background: #fff; } }

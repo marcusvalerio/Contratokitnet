@@ -15,8 +15,8 @@ export function FormAcao({ action, children, className, botao = "Salvar", aoConc
   return (
     <form ref={ref} action={enviar} className={className ?? "space-y-4"}>
       {children}
-      {estado?.erro && <p className="rounded-lg bg-red-50 p-2 text-sm text-red-700">{estado.erro}</p>}
-      {estado?.ok && <p className="rounded-lg bg-verde-50 p-2 text-sm text-verde-700">✅ {estado.ok}</p>}
+      {estado?.erro && <p className="rounded-lg bg-atraso-bg p-2 text-sm text-atraso">{estado.erro}</p>}
+      {estado?.ok && <p className="rounded-lg bg-raso p-2 text-sm text-azul">{estado.ok}</p>}
       {botao && <button className="btn-primary w-full sm:w-auto" disabled={pendente}>{pendente ? "Salvando…" : botao}</button>}
     </form>
   );

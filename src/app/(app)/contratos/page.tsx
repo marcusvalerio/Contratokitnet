@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { q } from "@/lib/db";
-import { exigirUsuario } from "@/lib/auth";
+import { exigirUsuario, podeEditar } from "@/lib/auth";
 import { brl, dataBR } from "@/lib/format";
 import { Plus } from "lucide-react";
 
@@ -15,25 +15,25 @@ export default async function Contratos({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="h1">Contratos</h1>
-        {u.papel === "admin" && <Link href="/contratos/novo" className="btn-primary"><Plus size={18} /> Novo</Link>}
+        <h1 className="titulo-tela">Contratos</h1>
+        {podeEditar(u) && <Link href="/contratos/novo" className="btn-primary"><Plus size={18} /> Novo</Link>}
       </div>
       <div className="flex gap-2">
         {[["ativo", "Ativos"], ["encerrado", "Encerrados"], ["todos", "Todos"]].map(([k, r]) => (
-          <Link key={k} href={`/contratos?ver=${k}`} className={`badge px-3 py-1.5 text-sm ${k === ver ? "bg-verde-600 text-white" : "bg-white ring-1 ring-black/10"}`}>{r}</Link>
+          <Link key={k} href={`/contratos?ver=${k}`} className={`badge px-3 py-1.5 text-sm ${k === ver ? "bg-tinta text-white" : "bg-white border border-borda"}`}>{r}</Link>
         ))}
       </div>
       <div className="card p-0">
-        {lista.length === 0 && <p className="p-8 text-center text-black/50">Nenhum contrato.</p>}
+        {lista.length === 0 && <p className="p-8 text-center text-tinta2">Nenhum contrato.</p>}
         {lista.map((c) => (
-          <Link key={c.id} href={`/contratos/${c.id}`} className="flex items-center gap-3 border-b border-black/5 px-4 py-3 last:border-0 hover:bg-verde-50/50">
+          <Link key={c.id} href={`/contratos/${c.id}`} className="flex items-center gap-3 border-b border-linha px-4 py-3 last:border-0 hover:bg-raso/50">
             <div className="min-w-0 flex-1">
               <div className="font-semibold">{c.kitnet} · {c.inquilino}</div>
-              <div className="text-sm text-black/55">Desde {dataBR(c.data_inicio)}{c.data_saida && ` até ${dataBR(c.data_saida)}`} · vence dia {c.dia_vencimento}</div>
+              <div className="text-sm text-tinta2">Desde {dataBR(c.data_inicio)}{c.data_saida && ` até ${dataBR(c.data_saida)}`} · vence dia {c.dia_vencimento}</div>
             </div>
             <div className="text-right">
               <div className="font-semibold">{brl(c.valor_aluguel)}</div>
-              {c.autentique_status && <span className={`badge ${c.autentique_status === "assinado" ? "bg-verde-100 text-verde-700" : "bg-amber-100 text-amber-800"}`}>{c.autentique_status}</span>}
+              {c.autentique_status && <span className={`badge ${c.autentique_status === "assinado" ? "bg-pago-bg text-pago" : "bg-alerta-bg text-alerta"}`}>{c.autentique_status}</span>}
             </div>
           </Link>
         ))}

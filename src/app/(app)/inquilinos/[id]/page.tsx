@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { q, one } from "@/lib/db";
-import { exigirUsuario } from "@/lib/auth";
+import { exigirUsuario, podeEditar } from "@/lib/auth";
 import { getConfig, SELECT_COBRANCA, linkWhatsApp, type CobrancaView } from "@/lib/dados";
 import { brl, dataBR } from "@/lib/format";
 import { CartaoCobranca } from "@/components/Cobranca";
 import { BotaoWhats, BotaoAcao } from "@/components/Botoes";
-import { Kpi } from "@/components/Kpi";
+import { Kpi, FaixaKpi } from "@/components/Kpi";
 import { excluirInquilino } from "../../actions";
 
 type Inq = { id: number; nome: string; cpf: string; rg: string; telefone: string; email: string; contato_parente: string; endereco_anterior: string; observacoes: string };
@@ -26,22 +26,22 @@ export default async function Detalhe({ params, searchParams }: { params: Promis
       from cobrancas b join contratos c on c.id=b.contrato_id where c.inquilino_id=$1 and b.status='pago'`, [id]),
   ]);
   const ativo = contratos.find((c) => c.status === "ativo");
-  const admin = u.papel === "admin";
+  const admin = podeEditar(u);
   const pont = st.n_pagos ? Math.round((st.em_dia / st.n_pagos) * 100) : null;
   const Info = ({ l, v }: { l: string; v?: string | null }) => <div><div className="label">{l}</div><div>{v || "—"}</div></div>;
 
   return (
     <div className="space-y-5">
       {novo && !ativo && admin && (
-        <div className="card flex flex-wrap items-center justify-between gap-3 bg-verde-50 ring-verde-200">
-          <span>✅ Inquilino cadastrado! Próximo passo: criar o contrato.</span>
+        <div className="card flex flex-wrap items-center justify-between gap-3 bg-azul-claro border-azul">
+          <span>Inquilino cadastrado! Próximo passo: criar o contrato.</span>
           <Link href={`/contratos/novo?inquilino=${id}`} className="btn-primary">Criar contrato</Link>
         </div>
       )}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="h1">{i.nome}</h1>
-          <p className="text-black/55">{ativo ? `Mora na ${ativo.kitnet} desde ${dataBR(ativo.data_inicio)}` : "Sem contrato ativo"}</p>
+          <h1 className="titulo-tela">{i.nome}</h1>
+          <p className="text-tinta2">{ativo ? `Mora na ${ativo.kitnet} desde ${dataBR(ativo.data_inicio)}` : "Sem contrato ativo"}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <BotaoWhats href={linkWhatsApp(i.telefone, `Olá ${i.nome.split(" ")[0]}!`)} rotulo="Conversar" />
@@ -51,12 +51,12 @@ export default async function Detalhe({ params, searchParams }: { params: Promis
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <FaixaKpi>
         <Kpi titulo="Aluguel atual" valor={ativo ? brl(ativo.valor_aluguel) : "—"} />
         <Kpi titulo="Total pago" valor={brl(st.pago)} detalhe={`${st.n_pagos} pagamento(s)`} tom="bom" />
         <Kpi titulo="Pontualidade" valor={pont == null ? "—" : `${pont}%`} detalhe="pagos até o vencimento" tom={pont == null ? "neutro" : pont >= 80 ? "bom" : "alerta"} />
         <Kpi titulo="Em atraso" valor={String(cobs.filter((b) => b.status === "pendente" && b.dias < 0).length)} tom={cobs.some((b) => b.status === "pendente" && b.dias < 0) ? "ruim" : "bom"} />
-      </div>
+      </FaixaKpi>
 
       <section className="card grid gap-4 sm:grid-cols-3">
         <Info l="CPF" v={i.cpf} /><Info l="RG" v={i.rg} /><Info l="WhatsApp" v={i.telefone} />
@@ -65,20 +65,20 @@ export default async function Detalhe({ params, searchParams }: { params: Promis
       </section>
 
       <section className="card">
-        <h2 className="mb-2 text-lg font-bold">Contratos</h2>
-        {contratos.length === 0 && <p className="text-sm text-black/50">Nenhum contrato.</p>}
+        <h2 className="titulo-secao mb-2">Contratos</h2>
+        {contratos.length === 0 && <p className="text-sm text-tinta2">Nenhum contrato.</p>}
         {contratos.map((c) => (
-          <Link key={c.id} href={`/contratos/${c.id}`} className="flex justify-between border-b border-black/5 py-2.5 last:border-0">
+          <Link key={c.id} href={`/contratos/${c.id}`} className="flex justify-between border-b border-linha py-2.5 last:border-0">
             <div><div className="font-medium">{c.kitnet} · {brl(c.valor_aluguel)}</div>
-              <div className="text-sm text-black/55">{dataBR(c.data_inicio)} → {c.data_saida ? dataBR(c.data_saida) : "atual"}{c.motivo_saida && ` · ${c.motivo_saida}`}</div></div>
-            <span className={`badge self-center ${c.status === "ativo" ? "bg-verde-100 text-verde-700" : "bg-black/5"}`}>{c.status}</span>
+              <div className="text-sm text-tinta2">{dataBR(c.data_inicio)} → {c.data_saida ? dataBR(c.data_saida) : "atual"}{c.motivo_saida && ` · ${c.motivo_saida}`}</div></div>
+            <span className={`badge self-center ${c.status === "ativo" ? "bg-pago-bg text-pago" : "bg-raso"}`}>{c.status}</span>
           </Link>
         ))}
       </section>
 
       <section className="card">
-        <h2 className="mb-1 text-lg font-bold">Pagamentos</h2>
-        {cobs.length === 0 && <p className="text-sm text-black/50">Nenhuma cobrança ainda.</p>}
+        <h2 className="titulo-secao mb-1">Pagamentos</h2>
+        {cobs.length === 0 && <p className="text-sm text-tinta2">Nenhuma cobrança ainda.</p>}
         {cobs.map((b) => <CartaoCobranca key={b.id} b={b} cfg={cfg} admin={admin} />)}
       </section>
     </div>

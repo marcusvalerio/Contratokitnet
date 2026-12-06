@@ -11,7 +11,7 @@ export function FormContrato({ inquilinos, kitnets, inquilinoId, hoje, cidade }:
   return (
     <FormAcao action={criarContrato} botao="Criar contrato" className="space-y-5">
       <section className="card space-y-4">
-        <h2 className="font-bold">👤 Quem e onde</h2>
+        <h2 className="titulo-secao">Quem e onde</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo label="Inquilino *">
             <select className="input" name="inquilino_id" defaultValue={inquilinoId ?? ""} required>
@@ -29,7 +29,7 @@ export function FormContrato({ inquilinos, kitnets, inquilinoId, hoje, cidade }:
         </div>
       </section>
       <section className="card space-y-4">
-        <h2 className="font-bold">💰 Valores e datas</h2>
+        <h2 className="titulo-secao">Valores e datas</h2>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <Campo label="Aluguel (R$) *"><input className="input" name="valor_aluguel" inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} placeholder="800,00" required /></Campo>
           <Campo label="Dia do vencimento *"><input className="input" name="dia_vencimento" type="number" min={1} max={31} defaultValue={10} required /></Campo>
@@ -39,7 +39,7 @@ export function FormContrato({ inquilinos, kitnets, inquilinoId, hoje, cidade }:
         <Campo label="Local de assinatura"><input className="input" name="local_assinatura" defaultValue={cidade} /></Campo>
       </section>
       <section className="card space-y-4">
-        <h2 className="font-bold">🔑 Taxa fiança</h2>
+        <h2 className="titulo-secao">Taxa fiança</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo label="Valor da taxa (R$)"><input className="input" name="taxa_fianca" inputMode="decimal" placeholder="0,00" /></Campo>
           <Campo label="Situação">
@@ -54,13 +54,13 @@ export function FormContrato({ inquilinos, kitnets, inquilinoId, hoje, cidade }:
       </section>
       <section className="card space-y-3">
         <label className="flex items-center gap-3 text-sm font-medium">
-          <input type="checkbox" className="h-5 w-5 accent-verde-600" checked={antigo} onChange={(e) => setAntigo(e.target.checked)} />
+          <input type="checkbox" className="h-5 w-5 accent-azul" checked={antigo} onChange={(e) => setAntigo(e.target.checked)} />
           É um contrato antigo (o inquilino já mora lá)
         </label>
         {antigo && (
           <Campo label="Começar a controlar cobranças a partir de">
             <input className="input" type="date" name="cobrar_desde" defaultValue={hoje.slice(0, 8) + "01"} />
-            <p className="mt-1 text-xs text-black/50">Meses anteriores a essa data não aparecem como pendentes.</p>
+            <p className="mt-1 text-xs text-tinta2">Meses anteriores a essa data não aparecem como pendentes.</p>
           </Campo>
         )}
       </section>

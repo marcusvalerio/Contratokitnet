@@ -14,7 +14,7 @@ export default async function Novo({ searchParams }: { searchParams: Promise<{ i
   ]);
   return (
     <div className="space-y-4">
-      <h1 className="h1">Novo contrato</h1>
+      <h1 className="titulo-tela">Novo contrato</h1>
       <FormContrato inquilinos={inqs} kitnets={kits} inquilinoId={inquilino ? Number(inquilino) : undefined} hoje={hojeISO()} cidade={cfg.cidade_assinatura} />
     </div>
   );

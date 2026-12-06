@@ -11,7 +11,7 @@ export type DadosContrato = {
   local: string; multa_percent: number;
 };
 
-const VERDE: [number, number, number] = [45, 106, 79];
+const VERDE: [number, number, number] = [22, 23, 27];
 const fmtValor = (v: number) => `${brl(v)} (${valorExtenso(v)})`;
 
 export function contratoPDF(d: DadosContrato): jsPDF {
@@ -105,3 +105,31 @@ export function reciboPDF(d: DadosRecibo): jsPDF {
 }
 
 export const nomeArquivo = (tipo: string, nome: string, data: string) => `${tipo}_${nome.split(" ")[0]}_${dataBR(data).replace(/\//g, "-")}.pdf`;
+
+/** Comprovante genérico (recibos e declarações) — sem logo, só os dados da locadora. */
+export function documentoPDF(titulo: string, texto: string, numero: number, d: { locadora: string; locadora_cpf: string; cidade: string; data: string; inquilino: string; obs?: string; assinaInquilino?: boolean }): jsPDF {
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const mL = 25, larg = 160;
+  doc.setDrawColor(22, 23, 27); doc.setLineWidth(0.8); doc.line(mL, 22, mL + larg, 22);
+  doc.setFont("helvetica", "bold"); doc.setFontSize(15); doc.setTextColor(22, 23, 27);
+  doc.text(titulo, mL, 34);
+  doc.setFont("courier", "bold"); doc.setFontSize(11);
+  doc.text(`Nº ${String(numero).padStart(4, "0")}`, mL + larg, 34, { align: "right" });
+  doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(91, 93, 102);
+  doc.text(`${d.locadora}${d.locadora_cpf ? ` · CPF ${d.locadora_cpf}` : ""}`, mL, 41);
+  doc.setLineWidth(0.2); doc.line(mL, 46, mL + larg, 46);
+  doc.setFontSize(12); doc.setTextColor(22, 23, 27);
+  const ls = doc.splitTextToSize(texto, larg);
+  doc.text(ls, mL, 60, { lineHeightFactor: 1.6 });
+  let y = 60 + ls.length * 7.7 + 6;
+  if (d.obs) { doc.setFontSize(10); doc.setTextColor(91, 93, 102); const o = doc.splitTextToSize(`Observação: ${d.obs}`, larg); doc.text(o, mL, y); y += o.length * 5 + 6; }
+  doc.setFontSize(11); doc.setTextColor(22, 23, 27);
+  doc.text(`${d.cidade}, ${dataBR(d.data)}.`, mL, y + 8);
+  y += 34;
+  const assin = (x: number, nome: string, papel: string) => { doc.line(x, y, x + 72, y); doc.setFontSize(9); doc.text(nome, x, y + 5); doc.setTextColor(91, 93, 102); doc.text(papel, x, y + 10); doc.setTextColor(22, 23, 27); };
+  assin(mL, d.locadora, "Locadora");
+  if (d.assinaInquilino) assin(mL + 88, d.inquilino.toUpperCase(), "Locatário(a)");
+  doc.setFont("helvetica", "italic"); doc.setFontSize(7.5); doc.setTextColor(150, 150, 150);
+  doc.text(`Documento Nº ${String(numero).padStart(4, "0")} emitido em ${new Date().toLocaleDateString("pt-BR")}.`, 105, 285, { align: "center" });
+  return doc;
+}

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { q, HOJE } from "@/lib/db";
-import { exigirUsuario } from "@/lib/auth";
+import { exigirUsuario, podeEditar } from "@/lib/auth";
 import { gerarCobrancas, getConfig, SELECT_COBRANCA, type CobrancaView } from "@/lib/dados";
-import { brl, competenciaBR, hojeISO } from "@/lib/format";
+import { brl, mesCurto, hojeISO } from "@/lib/format";
 import { CartaoCobranca } from "@/components/Cobranca";
 
 const FILTROS = {
@@ -29,24 +29,20 @@ export default async function Cobrancas({ searchParams }: { searchParams: Promis
 
   return (
     <div className="space-y-4">
-      <h1 className="h1">Cobranças</h1>
-      <div className="flex flex-wrap items-center gap-2">
+      <h1 className="titulo-tela">Cobranças</h1>
+      <div className="flex flex-wrap gap-2">
         {Object.entries(FILTROS).map(([k, [rot]]) => (
-          <Link key={k} href={link({ f: k })} className={`badge px-3 py-1.5 text-sm ${k === f ? "bg-verde-600 text-white" : "bg-white ring-1 ring-black/10"}`}>{rot}</Link>
+          <Link key={k} href={link({ f: k })} className="filtro" aria-current={k === f}>{rot}</Link>
         ))}
-        <form className="ml-auto">
-          <input type="hidden" name="f" value={f} />
-          <select name="mes" defaultValue={mes ?? ""} className="input py-1.5">
-            <option value="">Todos os meses</option>
-            {meses.map((m) => <option key={m} value={m}>{competenciaBR(m + "-01")}</option>)}
-          </select>
-          <button className="btn-ghost ml-2 py-1.5">Filtrar</button>
-        </form>
+      </div>
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+        <Link href={link({ mes: null })} className="filtro" aria-current={!mes}>Todos os meses</Link>
+        {meses.map((m) => <Link key={m} href={link({ mes: m })} className="filtro mono" aria-current={m === mes}>{mesCurto(m + "-01")}</Link>)}
       </div>
       <div className="card">
-        <div className="mb-2 flex justify-between text-sm text-black/55"><span>{lista.length} cobrança(s)</span><span>Total: <b className="text-black">{brl(total)}</b></span></div>
-        {lista.length === 0 ? <p className="py-8 text-center text-black/50">Nada por aqui.</p> :
-          lista.map((b) => <CartaoCobranca key={b.id} b={b} cfg={cfg} admin={u.papel === "admin"} />)}
+        <div className="mb-2 flex justify-between text-sm text-tinta2"><span>{lista.length} cobrança(s)</span><span>Total: <b className="text-black">{brl(total)}</b></span></div>
+        {lista.length === 0 ? <p className="py-8 text-center text-tinta2">Nada por aqui.</p> :
+          lista.map((b) => <CartaoCobranca key={b.id} b={b} cfg={cfg} admin={podeEditar(u)} />)}
       </div>
     </div>
   );

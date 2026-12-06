@@ -8,7 +8,7 @@ export function FormConfig({ c }: { c: Config & { locadora_email: string | null 
   return (
     <FormAcao action={salvarConfig} botao="Salvar ajustes" className="space-y-5">
       <section className="card space-y-4">
-        <h2 className="font-bold">🏠 Locadora e imóvel</h2>
+        <h2 className="titulo-secao">Locadora e imóvel</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <T n="locadora_nome" l="Nome da locadora" /><T n="locadora_cpf" l="CPF" />
           <T n="locadora_telefone" l="Telefone" /><T n="locadora_email" l="E-mail (assina na Autentique)" />
@@ -17,7 +17,7 @@ export function FormConfig({ c }: { c: Config & { locadora_email: string | null 
         <Campo label="Endereço das kitnets"><input className="input" name="endereco_imovel" defaultValue={c.endereco_imovel} /></Campo>
       </section>
       <section className="card space-y-4">
-        <h2 className="font-bold">💸 Cobrança</h2>
+        <h2 className="titulo-secao">Cobrança</h2>
         <div className="grid grid-cols-3 gap-4">
           <Campo label="Multa (%)"><input className="input" name="multa_percent" inputMode="decimal" defaultValue={c.multa_percent} /></Campo>
           <Campo label="Juros ao dia (%)"><input className="input" name="juros_dia_percent" inputMode="decimal" defaultValue={c.juros_dia_percent} /></Campo>
@@ -25,8 +25,8 @@ export function FormConfig({ c }: { c: Config & { locadora_email: string | null 
         </div>
       </section>
       <section className="card space-y-4">
-        <h2 className="font-bold">💬 Mensagens de WhatsApp</h2>
-        <p className="text-xs text-black/55">Use: <code>{"{nome} {kitnet} {valor} {vencimento} {quando} {dias} {competencia} {pix}"}</code></p>
+        <h2 className="titulo-secao">Mensagens de WhatsApp</h2>
+        <p className="text-xs text-tinta2">Use: <code>{"{nome} {kitnet} {valor} {vencimento} {quando} {dias} {competencia} {pix}"}</code></p>
         <Campo label="Lembrete (antes de vencer)"><textarea className="input min-h-24" name="msg_lembrete" defaultValue={c.msg_lembrete} /></Campo>
         <Campo label="Cobrança (atrasado)"><textarea className="input min-h-24" name="msg_atraso" defaultValue={c.msg_atraso} /></Campo>
         <Campo label="Recibo (depois de pagar)"><textarea className="input min-h-20" name="msg_recibo" defaultValue={c.msg_recibo} /></Campo>

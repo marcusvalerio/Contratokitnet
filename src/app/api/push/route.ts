@@ -16,6 +16,6 @@ export async function POST(req: Request) {
 export async function GET() {
   const u = await sessao();
   if (!u) return NextResponse.json({ erro: "Sem sessão" }, { status: 401 });
-  const n = await enviarPush([u.id], { title: "Kitnets Beth 🏠", body: "Avisos ativados! Você vai receber os lembretes de aluguel aqui.", url: "/" });
+  const n = await enviarPush([u.id], { title: "Kitnets Beth ", body: "Avisos ativados! Você vai receber os lembretes de aluguel aqui.", url: "/" });
   return NextResponse.json({ enviados: n });
 }

@@ -2,8 +2,9 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-export const COOKIE = "kb_sessao";
-export type Sessao = { id: number; nome: string; email: string; papel: "admin" | "leitor" };
+export const COOKIE = "gk_sessao";
+export type Papel = "super" | "admin" | "leitor";
+export type Sessao = { id: number; nome: string; email: string; papel: Papel; empresa_id: number | null; empresa: string | null; troca: boolean };
 
 function secret() {
   const s = process.env.AUTH_SECRET;
@@ -25,14 +26,31 @@ export async function sessao() {
   return lerToken((await cookies()).get(COOKIE)?.value);
 }
 
-export async function exigirUsuario() {
+/** Usuário logado, com senha já trocada. */
+export async function exigirLogin() {
   const s = await sessao();
   if (!s) redirect("/login");
+  if (s.troca) redirect("/trocar-senha");
   return s;
 }
 
+/** Usuário dentro de uma empresa (o super escolhe uma em /admin). */
+export async function exigirUsuario() {
+  const s = await exigirLogin();
+  if (!s.empresa_id) redirect("/admin");
+  return s;
+}
+
+export const podeEditar = (s: Sessao) => s.papel === "admin" || s.papel === "super";
+
 export async function exigirAdmin() {
   const s = await exigirUsuario();
-  if (s.papel !== "admin") throw new Error("Apenas a administradora pode fazer isso.");
+  if (!podeEditar(s)) throw new Error("Seu acesso é só de leitura.");
+  return s;
+}
+
+export async function exigirSuper() {
+  const s = await exigirLogin();
+  if (s.papel !== "super") redirect("/");
   return s;
 }

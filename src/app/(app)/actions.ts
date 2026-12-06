@@ -141,11 +141,11 @@ export async function salvarConfig(_: unknown, fd: FormData): Promise<Res> {
 }
 
 export async function criarUsuario(_: unknown, fd: FormData): Promise<Res> {
-  await exigirAdmin();
+  const eu = await exigirAdmin();
   const nome = txt(fd, "nome"), email = txt(fd, "email")?.toLowerCase(), senha = String(fd.get("senha") ?? "");
   const papel = fd.get("papel") === "admin" ? "admin" : "leitor";
-  if (!nome || !email || senha.length < 6) return { erro: "Preencha nome, e-mail e senha (6+)." };
-  try { await q("insert into usuarios (nome,email,senha_hash,papel) values ($1,$2,$3,$4)", [nome, email, await bcrypt.hash(senha, 10), papel]); }
+  if (!nome || !email || senha.length < 8) return { erro: "Preencha nome, e-mail e uma senha provisória (8+). A pessoa troca no primeiro acesso." };
+  try { await q("insert into usuarios (nome,email,senha_hash,papel,empresa_id,troca_senha) values ($1,$2,$3,$4,$5,true)", [nome, email, await bcrypt.hash(senha, 10), papel, eu.empresa_id]); }
   catch { return { erro: "E-mail já cadastrado." }; }
   tudo();
   return { ok: "Acesso criado!" };
@@ -154,6 +154,23 @@ export async function criarUsuario(_: unknown, fd: FormData): Promise<Res> {
 export async function removerUsuario(id: number) {
   const eu = await exigirAdmin();
   if (eu.id === id) throw new Error("Você não pode remover a si mesma.");
-  await q("delete from usuarios where id=$1", [id]);
+  await q("delete from usuarios where id=$1 and empresa_id=$2 and papel <> 'super'", [id, eu.empresa_id]);
   tudo();
+}
+
+// ---------- Comprovantes ----------
+export async function registrarComprovante(c: { tipo: string; inquilino_id: number | null; valor: number | null; data: string; dados: Record<string, unknown> }) {
+  const eu = await exigirAdmin();
+  const r = await one<{ id: number; numero: number }>(
+    `insert into comprovantes (tipo, inquilino_id, numero, valor, data, dados, criado_por)
+     values ($1, $2, coalesce((select max(numero) from comprovantes), 0) + 1, $3, $4, $5, $6) returning id, numero`,
+    [c.tipo, c.inquilino_id, c.valor, c.data, JSON.stringify(c.dados), eu.id]);
+  revalidatePath("/comprovantes");
+  return r!;
+}
+
+export async function excluirComprovante(id: number) {
+  await exigirAdmin();
+  await q("delete from comprovantes where id=$1", [id]);
+  revalidatePath("/comprovantes");
 }

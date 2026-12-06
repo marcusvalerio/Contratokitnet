@@ -12,7 +12,7 @@ const buscar = (id: number) => one<Ct>(`select c.id, i.nome, i.email, i.telefone
 /** Envia o PDF do contrato para assinatura. Body: FormData { pdf, via: "email" | "whatsapp" } */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const u = await sessao();
-  if (u?.papel !== "admin") return NextResponse.json({ erro: "Sem permissão" }, { status: 403 });
+  if (!u || !u.empresa_id || (u.papel !== "admin" && u.papel !== "super")) return NextResponse.json({ erro: "Sem permissão" }, { status: 403 });
   if (!autentiqueAtivo()) return NextResponse.json({ erro: "Configure AUTENTIQUE_TOKEN no servidor." }, { status: 400 });
   const c = await buscar(Number((await params).id));
   if (!c) return NextResponse.json({ erro: "Contrato não encontrado" }, { status: 404 });

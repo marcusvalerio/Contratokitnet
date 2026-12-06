@@ -10,10 +10,10 @@ function configurar() {
   return (ok = true);
 }
 
-export async function enviarPush(usuarioIds: number[] | null, payload: { title: string; body: string; url?: string; tag?: string }) {
+export async function enviarPush(usuarioIds: number[], payload: { title: string; body: string; url?: string; tag?: string }) {
   if (!configurar()) return 0;
   const subs = await q<{ id: number; endpoint: string; p256dh: string; auth: string }>(
-    usuarioIds ? "select * from push_subscriptions where usuario_id = any($1)" : "select * from push_subscriptions", usuarioIds ? [usuarioIds] : []);
+    "select * from push_subscriptions where usuario_id = any($1)", [usuarioIds]);
   let n = 0;
   await Promise.all(subs.map(async (s) => {
     try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(payload)); n++; }

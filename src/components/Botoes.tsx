@@ -2,13 +2,13 @@
 import { useTransition } from "react";
 import { MessageCircle } from "lucide-react";
 
-export function BotaoWhats({ href, onEnviar, rotulo = "WhatsApp", compacto }: {
-  href: string; onEnviar?: () => Promise<void>; rotulo?: string; compacto?: boolean;
+export function BotaoWhats({ href, onEnviar, rotulo = "WhatsApp", rotuloLongo }: {
+  href: string; onEnviar?: () => Promise<void>; rotulo?: string; rotuloLongo?: string; compacto?: boolean;
 }) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => { onEnviar?.().catch(() => {}); }}
-      className={`btn-whats ${compacto ? "px-3 py-2" : ""}`}>
-      <MessageCircle size={16} /> {rotulo}
+      className="btn-whats">
+      <MessageCircle size={18} /> {rotulo}{rotuloLongo && <span className="max-sm:hidden">&nbsp;{rotuloLongo}</span>}
     </a>
   );
 }

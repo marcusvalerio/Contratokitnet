@@ -25,7 +25,7 @@ export function AcoesContrato({ id, dados, admin, autentique, temEmail }: {
     const res = await fetch(`/api/contratos/${id}/autentique`, { method: "POST", body: fd });
     const j = await res.json();
     setOcupado(false);
-    setMsg(res.ok ? "✅ Enviado! O inquilino vai receber o link para assinar." : "❌ " + j.erro);
+    setMsg(res.ok ? "Enviado! O inquilino vai receber o link para assinar." : "❌ " + j.erro);
     r.refresh();
   }
   async function atualizar() {
@@ -49,13 +49,13 @@ export function AcoesContrato({ id, dados, admin, autentique, temEmail }: {
         )}
         {autentique.status && <button className="btn-ghost" disabled={ocupado} onClick={atualizar}><RefreshCw size={16} /> Atualizar assinatura</button>}
       </div>
-      {!autentique.ativo && admin && <p className="text-xs text-black/50">Assinatura digital: configure o token da Autentique para enviar direto daqui.</p>}
-      {autentique.link && autentique.status !== "assinado" && <p className="text-sm">Link de assinatura: <a className="text-verde-600 underline" href={autentique.link} target="_blank">{autentique.link}</a></p>}
+      {!autentique.ativo && admin && <p className="text-xs text-tinta2">Assinatura digital: configure o token da Autentique para enviar direto daqui.</p>}
+      {autentique.link && autentique.status !== "assinado" && <p className="text-sm">Link de assinatura: <a className="text-azul underline" href={autentique.link} target="_blank">{autentique.link}</a></p>}
       {msg && <p className="text-sm">{msg}</p>}
     </div>
   );
 }
 
 export function BotaoRecibo({ dados }: { dados: DadosRecibo }) {
-  return <button className="btn-ghost px-3 py-2" onClick={async () => { const { reciboPDF, nomeArquivo } = await pdf(); reciboPDF(dados).save(nomeArquivo("Comprovante", dados.inquilino, dados.data)); }}><Download size={14} /> PDF</button>;
+  return <button className="btn-ghost" onClick={async () => { const { reciboPDF, nomeArquivo } = await pdf(); reciboPDF(dados).save(nomeArquivo("Comprovante", dados.inquilino, dados.data)); }}><Download size={16} /> Comprovante</button>;
 }

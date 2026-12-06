@@ -6,7 +6,13 @@ export type Config = {
   cidade_assinatura: string; chave_pix: string | null; multa_percent: string; juros_dia_percent: string;
   dias_aviso: number; msg_lembrete: string; msg_atraso: string; msg_recibo: string;
 };
-export const getConfig = () => one<Config>("select * from configuracoes where id = 1") as Promise<Config>;
+export async function getConfig(): Promise<Config> {
+  const c = await one<Config>("select * from configuracoes limit 1");
+  if (c) return c;
+  // empresa sem configuração ainda: cria com os valores padrão
+  await q("insert into configuracoes default values on conflict (empresa_id) do nothing");
+  return (await one<Config>("select * from configuracoes limit 1"))!;
+}
 
 /**
  * Cria as cobranças mensais que faltam para todos os contratos ativos,

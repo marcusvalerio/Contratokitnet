@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { q, one } from "@/lib/db";
-import { exigirUsuario } from "@/lib/auth";
+import { exigirUsuario, podeEditar } from "@/lib/auth";
 import { getConfig, SELECT_COBRANCA, type CobrancaView } from "@/lib/dados";
 import { autentiqueAtivo } from "@/lib/autentique";
 import { brl, dataBR, hojeISO, diasEntre } from "@/lib/format";
@@ -24,7 +24,7 @@ export default async function Contrato({ params, searchParams }: { params: Promi
     from contratos c join inquilinos i on i.id=c.inquilino_id join kitnets k on k.id=c.kitnet_id where c.id=$1`, [id]);
   if (!c) notFound();
   const [cfg, cobs] = await Promise.all([getConfig(), q<CobrancaView>(`${SELECT_COBRANCA} where c.id=$1 and b.status<>'cancelado' order by b.vencimento desc`, [id])]);
-  const admin = u.papel === "admin";
+  const admin = podeEditar(u);
   const hoje = hojeISO();
   const meses = Math.floor(diasEntre(c.data_inicio, c.data_saida ?? hoje) / 30.44);
   const pago = cobs.filter((b) => b.status === "pago").reduce((s, b) => s + Number(b.valor_pago ?? b.valor), 0);
@@ -38,13 +38,13 @@ export default async function Contrato({ params, searchParams }: { params: Promi
 
   return (
     <div className="space-y-5">
-      {novo && <div className="card bg-verde-50 ring-verde-200">✅ Contrato criado! Baixe o PDF ou envie para assinatura digital.</div>}
+      {novo && <div className="card bg-azul-claro border-azul">Contrato criado! Baixe o PDF ou envie para assinatura digital.</div>}
       <div>
-        <Link href={`/inquilinos/${c.inquilino_id}`} className="text-sm text-verde-600">← {c.nome}</Link>
-        <h1 className="h1">{c.kitnet} · {c.nome}</h1>
-        <p className="text-black/55">
-          <span className={`badge mr-2 ${c.status === "ativo" ? "bg-verde-100 text-verde-700" : "bg-black/5"}`}>{c.status}</span>
-          {c.autentique_status && <span className="badge mr-2 bg-amber-100 text-amber-800">assinatura: {c.autentique_status}</span>}
+        <Link href={`/inquilinos/${c.inquilino_id}`} className="text-sm text-azul">← {c.nome}</Link>
+        <h1 className="titulo-tela">{c.kitnet} · {c.nome}</h1>
+        <p className="text-tinta2">
+          <span className={`badge mr-2 ${c.status === "ativo" ? "bg-pago-bg text-pago" : "bg-raso"}`}>{c.status}</span>
+          {c.autentique_status && <span className="badge mr-2 bg-alerta-bg text-alerta">assinatura: {c.autentique_status}</span>}
           {c.data_saida && `Saiu em ${dataBR(c.data_saida)} (${c.motivo_saida ?? "—"})`}
         </p>
       </div>
@@ -59,19 +59,19 @@ export default async function Contrato({ params, searchParams }: { params: Promi
         <Info l="Saída" v={c.data_saida ? dataBR(c.data_saida) : "—"} />
       </section>
       <section className="card">
-        <h2 className="mb-3 text-lg font-bold">Documento</h2>
+        <h2 className="titulo-secao mb-3">Documento</h2>
         <AcoesContrato id={c.id} dados={dados} admin={admin} temEmail={Boolean(c.email)}
           autentique={{ ativo: autentiqueAtivo(), status: c.autentique_status, link: c.autentique_link }} />
       </section>
       {admin && c.status === "ativo" && (
         <div className="grid gap-5 lg:grid-cols-2">
-          <details className="card"><summary className="cursor-pointer font-bold">✏️ Reajustar valor / dia</summary><div className="mt-4"><FormReajuste id={c.id} valor={Number(c.valor_aluguel)} dia={c.dia_vencimento} /></div></details>
-          <details className="card"><summary className="cursor-pointer font-bold text-red-700">🚪 Registrar saída do inquilino</summary><div className="mt-4"><FormEncerrar id={c.id} hoje={hoje} /></div></details>
+          <details className="card"><summary className="cursor-pointer font-bold">Reajustar valor / dia</summary><div className="mt-4"><FormReajuste id={c.id} valor={Number(c.valor_aluguel)} dia={c.dia_vencimento} /></div></details>
+          <details className="card"><summary className="cursor-pointer font-bold text-atraso">Registrar saída do inquilino</summary><div className="mt-4"><FormEncerrar id={c.id} hoje={hoje} /></div></details>
         </div>
       )}
       <section className="card">
-        <h2 className="mb-1 text-lg font-bold">Cobranças</h2>
-        {cobs.length === 0 && <p className="text-sm text-black/50">Nenhuma cobrança.</p>}
+        <h2 className="titulo-secao mb-1">Cobranças</h2>
+        {cobs.length === 0 && <p className="text-sm text-tinta2">Nenhuma cobrança.</p>}
         {cobs.map((b) => <CartaoCobranca key={b.id} b={b} cfg={cfg} admin={admin} />)}
       </section>
     </div>

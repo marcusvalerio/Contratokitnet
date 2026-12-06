@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { q } from "@/lib/db";
 import { FormAuth } from "@/components/FormAuth";
-import { Marca } from "@/components/Marca";
+import { Logo } from "@/components/Logo";
 import { entrar } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -12,9 +12,9 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   return (
     <main className="grid min-h-dvh place-items-center p-4">
       <div className="card w-full max-w-sm space-y-6 p-6">
-        <Marca grande />
+        <Logo tamanho={48} />
         {n === 0 ? (
-          <p className="text-sm">Primeiro acesso? <Link className="font-semibold text-verde-600 underline" href="/setup">Criar conta da administradora</Link></p>
+          <p className="text-sm">Primeiro acesso? <Link className="font-semibold text-azul underline" href="/setup">Criar o administrador geral</Link></p>
         ) : (
           <FormAuth action={entrar} botao="Entrar" extra={{ volta: volta ?? "/" }} campos={[
             { name: "email", label: "E-mail", type: "email", autoComplete: "email" },

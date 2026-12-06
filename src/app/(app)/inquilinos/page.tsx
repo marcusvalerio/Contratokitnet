@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { q, HOJE } from "@/lib/db";
-import { exigirUsuario } from "@/lib/auth";
+import { exigirUsuario, podeEditar } from "@/lib/auth";
 import { brl } from "@/lib/format";
 import { Plus, Search } from "lucide-react";
 
@@ -22,12 +22,12 @@ export default async function Inquilinos({ searchParams }: { searchParams: Promi
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="h1">Inquilinos</h1>
-        {u.papel === "admin" && <Link href="/inquilinos/novo" className="btn-primary"><Plus size={18} /> Novo</Link>}
+        <h1 className="titulo-tela">Inquilinos</h1>
+        {podeEditar(u) && <Link href="/inquilinos/novo" className="btn-primary"><Plus size={18} /> Novo</Link>}
       </div>
       <form className="flex gap-2">
         <div className="relative flex-1">
-          <Search size={16} className="absolute left-3 top-3.5 text-black/40" />
+          <Search size={16} className="absolute left-3 top-3.5 text-tinta2" />
           <input className="input pl-9" name="busca" defaultValue={busca} placeholder="Buscar por nome, CPF ou telefone" />
         </div>
         <select name="ver" defaultValue={ver} className="input w-auto">
@@ -36,17 +36,17 @@ export default async function Inquilinos({ searchParams }: { searchParams: Promi
         <button className="btn-ghost">Ir</button>
       </form>
       <div className="card p-0">
-        {lista.length === 0 && <p className="p-8 text-center text-black/50">Nenhum inquilino encontrado.</p>}
+        {lista.length === 0 && <p className="p-8 text-center text-tinta2">Nenhum inquilino encontrado.</p>}
         {lista.map((i) => (
-          <Link key={i.id} href={`/inquilinos/${i.id}`} className="flex items-center gap-3 border-b border-black/5 px-4 py-3 last:border-0 hover:bg-verde-50/50">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-verde-100 font-bold text-verde-700">{i.nome[0]}</div>
+          <Link key={i.id} href={`/inquilinos/${i.id}`} className="flex items-center gap-3 border-b border-linha px-4 py-3 last:border-0 hover:bg-raso/50">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[8px] bg-azul-claro mono text-azul">{i.nome[0]}</div>
             <div className="min-w-0 flex-1">
               <div className="truncate font-semibold">{i.nome}</div>
-              <div className="text-sm text-black/55">{i.kitnet ?? "Sem contrato ativo"} · {i.telefone}</div>
+              <div className="text-sm text-tinta2">{i.kitnet ?? "Sem contrato ativo"} · {i.telefone}</div>
             </div>
             <div className="text-right text-sm">
               {i.valor && <div className="font-semibold">{brl(i.valor)}</div>}
-              {i.atrasos > 0 && <span className="badge bg-red-100 text-red-800">{i.atrasos} em atraso</span>}
+              {i.atrasos > 0 && <span className="badge bg-atraso-bg text-atraso">{i.atrasos} em atraso</span>}
             </div>
           </Link>
         ))}
