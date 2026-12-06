@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/sora";
 
 export const metadata: Metadata = {
   title: { default: "GeraKitnet", template: "%s · GeraKitnet" },
@@ -14,7 +14,7 @@ export const viewport: Viewport = { themeColor: "#ebe9e4", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang="pt-BR">
       <body className="antialiased">{children}</body>
     </html>
   );
