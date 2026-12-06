@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme {
+  --color-verde-50: #effaf4;
+  --color-verde-100: #d8f3e3;
+  --color-verde-200: #b3e6ca;
+  --color-verde-500: #40916c;
+  --color-verde-600: #2d6a4f;
+  --color-verde-700: #23543f;
+  --color-verde-900: #12301f;
+  --color-areia: #f7f5f0;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+body { background: var(--color-areia); color: #1c2420; -webkit-tap-highlight-color: transparent; }
+
+@utility card { @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition active:scale-[.98] disabled:opacity-50; }
+@utility btn-primary { @apply btn bg-verde-600 text-white hover:bg-verde-700; }
+@utility btn-ghost { @apply btn bg-white text-verde-700 ring-1 ring-verde-200 hover:bg-verde-50; }
+@utility btn-danger { @apply btn bg-white text-red-700 ring-1 ring-red-200 hover:bg-red-50; }
+@utility btn-whats { @apply btn bg-[#25D366] text-white hover:brightness-95; }
+@utility input { @apply w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-[15px] outline-none focus:border-verde-500 focus:ring-2 focus:ring-verde-100; }
+@utility label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-black/55; }
+@utility h1 { @apply text-2xl font-bold tracking-tight text-verde-900; }
+@utility badge { @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold; }
+@utility tabela { width: 100%; font-size: .875rem; & th { @apply border-b border-black/5 px-3 py-2 text-left text-xs font-semibold uppercase text-black/50; } & td { @apply border-b border-black/5 px-3 py-2.5; } }
