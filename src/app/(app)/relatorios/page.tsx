@@ -68,7 +68,7 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
   const taxaReceb = n(k.previsto) ? Math.round((n(k.previsto_pago) / n(k.previsto)) * 100) : null;
   const pontPct = n(k.pagos_venc) ? Math.round((n(k.pontuais) / n(k.pagos_venc)) * 100) : null;
   const ocup = n(k.kitnets) ? Math.round((n(k.ocupadas) / n(k.kitnets)) * 100) : 0;
-  const CORES = ["#1B1B1F", "#FD754D", "#C0B8E8", "#8B8B93", "#E4E1DA"];
+  const CORES = ["#111113", "#ff4f00", "#a3acb9", "#8B8B93", "#dcd9d2"];
   const Lista = ({ titulo, itens, vazio, extra }: { titulo: string; itens: Linha[]; vazio: string; extra: (l: Linha) => string }) => (
     <div className="card">
       <h3 className="mb-2 flex items-center gap-2 font-bold">{titulo} <span className="contagem">{itens.length}</span></h3>

@@ -3,9 +3,9 @@ export const PORTA = "M19 52V31a13 13 0 0 1 26 0v21z";
 export function Simbolo({ tamanho = 36, mono }: { tamanho?: number; mono?: boolean }) {
   return (
     <svg width={tamanho} height={tamanho} viewBox="0 0 64 64" aria-hidden="true" className="shrink-0">
-      <rect width="64" height="64" rx="16" fill={mono ? "currentColor" : "#1B1B1F"} />
-      <path d={PORTA} fill="#F2F0EC" />
-      <circle cx="38.5" cy="42" r="3.4" fill={mono ? "#1B1B1F" : "#FD754D"} />
+      <rect width="64" height="64" rx="16" fill={mono ? "currentColor" : "#111113"} />
+      <path d={PORTA} fill="#ebe9e4" />
+      <circle cx="38.5" cy="42" r="3.4" fill={mono ? "#111113" : "#ff4f00"} />
     </svg>
   );
 }

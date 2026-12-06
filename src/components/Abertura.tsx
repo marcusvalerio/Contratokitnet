@@ -45,11 +45,11 @@ export function Abertura() {
       <div className="ab-palco">
         <div className="ab-tremor">
           <svg className="ab-placa" viewBox="0 0 64 64" width="132" height="132">
-            <rect width="64" height="64" rx="16" fill="#1B1B1F" />
-            <path className="ab-traco" pathLength={1} d={PORTA} fill="none" stroke="#F2F0EC" strokeWidth="2.5" style={{ animationDelay: "480ms" }} />
-            <path className="ab-porta" d={PORTA} fill="#F2F0EC" />
-            <circle className="ab-onda" cx="38.5" cy="42" r="3.4" fill="none" stroke="#FD754D" strokeWidth="1.2" />
-            <circle className="ab-prego" cx="38.5" cy="42" r="3.4" fill="#FD754D" />
+            <rect width="64" height="64" rx="16" fill="#111113" />
+            <path className="ab-traco" pathLength={1} d={PORTA} fill="none" stroke="#EBE9E4" strokeWidth="2.5" style={{ animationDelay: "480ms" }} />
+            <path className="ab-porta" d={PORTA} fill="#EBE9E4" />
+            <circle className="ab-onda" cx="38.5" cy="42" r="3.4" fill="none" stroke="#FF4F00" strokeWidth="1.2" />
+            <circle className="ab-prego" cx="38.5" cy="42" r="3.4" fill="#FF4F00" />
           </svg>
         </div>
         <div className="ab-nome">

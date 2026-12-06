@@ -20,8 +20,8 @@ function DicaReceita({ active, payload, label }: { active?: boolean; payload?: {
   return (
     <div className="space-y-1 rounded-[14px] border border-borda bg-white px-3.5 py-3 shadow-[0_12px_30px_-12px_#0004]">
       <div className="rotulo mb-1">{label}</div>
-      <L cor="#FD754D" v={d.recebido} t="recebido" />
-      <L cor="#C0B8E8" v={Math.max(0, d.previsto - d.recebido)} t="faltou" />
+      <L cor="#ff4f00" v={d.recebido} t="recebido" />
+      <L cor="#a3acb9" v={Math.max(0, d.previsto - d.recebido)} t="faltou" />
     </div>
   );
 }
@@ -32,12 +32,12 @@ export function GraficoReceita({ dados, altura = 280 }: { dados: { mes: string; 
   return (
     <ResponsiveContainer width="100%" height={altura}>
       <BarChart data={d} margin={{ left: -14, right: 0, top: 8 }} barCategoryGap="28%">
-        <CartesianGrid vertical={false} stroke="#ECEAE4" strokeDasharray="2 4" />
+        <CartesianGrid vertical={false} stroke="#e4e2dc" strokeDasharray="2 4" />
         <XAxis dataKey="mes" tickLine={false} axisLine={false} fontSize={12} tick={{ fill: "#8B8B93" }} interval={0} />
         <YAxis tickLine={false} axisLine={false} fontSize={11} tick={{ fill: "#8B8B93", fontFamily: "Geist Mono" }} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
-        <Tooltip content={<DicaReceita />} cursor={{ fill: "#1B1B1F0a", radius: 8 } as object} />
-        <Bar dataKey="recebido" stackId="a" fill="#FD754D" radius={[0, 0, 6, 6]} />
-        <Bar dataKey="falta" stackId="a" fill="#C0B8E8" radius={[6, 6, 0, 0]} />
+        <Tooltip content={<DicaReceita />} cursor={{ fill: "#1111130a", radius: 8 } as object} />
+        <Bar dataKey="recebido" stackId="a" fill="#ff4f00" radius={[0, 0, 6, 6]} />
+        <Bar dataKey="falta" stackId="a" fill="#a3acb9" radius={[6, 6, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -65,11 +65,11 @@ export function GraficoLinha({ dados, chave, nome, percent, altura = 220 }: { da
   return (
     <ResponsiveContainer width="100%" height={altura}>
       <LineChart data={dados} margin={{ left: -10, right: 8 }}>
-        <CartesianGrid vertical={false} stroke="#ECEAE4" strokeDasharray="2 4" />
+        <CartesianGrid vertical={false} stroke="#e4e2dc" strokeDasharray="2 4" />
         <XAxis dataKey="mes" tickLine={false} axisLine={false} fontSize={12} />
         <YAxis tickLine={false} axisLine={false} fontSize={11} domain={percent ? [0, 100] : undefined} tickFormatter={(v) => (percent ? `${v}%` : v)} />
         <Tooltip formatter={(v) => (percent ? `${v}%` : String(v))} />
-        <Line type="linear" dataKey={chave} name={nome} stroke="#1B1B1F" strokeWidth={2.5} dot={{ r: 3, fill: "#1B1B1F" }} connectNulls={false} />
+        <Line type="linear" dataKey={chave} name={nome} stroke="#111113" strokeWidth={2.5} dot={{ r: 3, fill: "#111113" }} connectNulls={false} />
       </LineChart>
     </ResponsiveContainer>
   );

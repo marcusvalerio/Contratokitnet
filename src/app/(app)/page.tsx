@@ -10,7 +10,7 @@ import { CartaoCobranca } from "@/components/Cobranca";
 import { GraficoReceita } from "@/components/Graficos";
 import { AtivarNotificacoes } from "@/components/AtivarNotificacoes";
 
-const COR = { pago: "#FD754D", atraso: "#E5293B", aberto: "#C0B8E8", ocupada: "#1B1B1F" };
+const COR = { pago: "#ff4f00", atraso: "#e0241b", aberto: "#a3acb9", ocupada: "#111113" };
 
 export default async function Painel() {
   const u = await exigirUsuario();
@@ -66,7 +66,7 @@ export default async function Painel() {
           chip={r.inadimplentes ? <span className="badge bg-atraso-bg text-atraso"><AlertTriangle size={13} strokeWidth={2.4} />{r.inadimplentes}</span> : <span className="badge bg-pago-bg text-pago"><Check size={13} strokeWidth={3} />Zero</span>}
           tracos={tracoCob.filter((t) => t.cor === COR.atraso)} total={Math.max(r.total_mes, 1)}
           detalhe={r.inadimplentes ? `${r.inadimplentes} inquilino(s) devendo` : "Ninguém devendo"} />
-        <Kpi titulo="Ocupação" valor={`${ocup}%`} tracos={kits.map((k) => ({ cor: k.ocupada ? COR.ocupada : "#E4E1DA", titulo: `${k.nome}: ${k.ocupada ? "ocupada" : "livre"}` }))}
+        <Kpi titulo="Ocupação" valor={`${ocup}%`} tracos={kits.map((k) => ({ cor: k.ocupada ? COR.ocupada : "#dcd9d2", titulo: `${k.nome}: ${k.ocupada ? "ocupada" : "livre"}` }))}
           detalhe={`${r.ocupadas} de ${r.kitnets} kitnets ocupadas`} />
       </FaixaKpi>
 
@@ -107,7 +107,7 @@ export default async function Painel() {
       <section className="card">
         <div className="mb-1 flex items-center justify-between">
           <h2 className="titulo-secao">O que fazer agora</h2>
-          <Link href="/cobrancas" className="flex items-center gap-1 text-[14px] font-medium text-azul">Todas as cobranças <ArrowUpRight size={15} /></Link>
+          <Link href="/cobrancas" className="flex items-center gap-1 text-[14px] font-medium underline decoration-coral decoration-2 underline-offset-4">Todas as cobranças <ArrowUpRight size={15} /></Link>
         </div>
         {acoes.length === 0 && <p className="py-8 text-center text-tinta2">Tudo em dia. Nenhuma cobrança vencendo nos próximos {cfg.dias_aviso} dia(s).</p>}
         {atrasados.length > 0 && <h3 className="rotulo mt-4 flex items-center gap-2 !text-atraso">Atrasadas <span className="contagem">{atrasados.length}</span></h3>}
