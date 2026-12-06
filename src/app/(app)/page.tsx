@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowUpRight, PartyPopper } from "lucide-react";
 import { q, HOJE } from "@/lib/db";
 import { exigirUsuario, podeEditar } from "@/lib/auth";
@@ -30,6 +31,7 @@ export default async function Mes() {
   const atrasadas = fila.filter((b) => b.dias < 0), vencendo = fila.filter((b) => b.dias >= 0);
   const contagem = (e: string) => portas.filter((p) => p.estado === e).length;
 
+  if (portas.length === 0 && editar && u.empresa_id) redirect("/boas-vindas");
   if (portas.length === 0) return (
     <div className="card"><EstadoVazio titulo="Cadastre suas portas" texto="Comece pelas kitnets. Depois cada uma recebe um inquilino, por convite ou cadastro direto.">
       {editar && <Link href="/kitnets" className="btn-primary">Cadastrar kitnets</Link>}</EstadoVazio></div>

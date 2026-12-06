@@ -123,3 +123,29 @@ a:has(> .porta):active { transform: scale(.97); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
 }
+
+/* ---------- Onboarding ---------- */
+.ob-ponto { width: 8px; height: 8px; border-radius: 99px; background: var(--color-borda); transition: width 240ms var(--ease-placa), background-color 240ms; }
+.ob-ponto-on { width: 22px; background: var(--color-tinta); }
+.ob-passo { animation: ob-entra 320ms var(--ease-placa) both; }
+@keyframes ob-entra { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 28px)); } }
+.ob-portas { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; }
+.ob-porta { position: relative; aspect-ratio: 3/4; border: 1.5px solid var(--color-tinta); border-radius: 999px 999px 6px 6px; background: #fff; display: grid; place-items: center; animation: ob-porta 260ms var(--ease-placa) both; }
+.ob-porta b { font: 500 11px var(--font-geist-mono); }
+.ob-porta i { position: absolute; right: 22%; top: 58%; width: 5px; height: 5px; border-radius: 9px; background: var(--color-borda); animation: acende 300ms var(--ease-placa) both; animation-delay: inherit; }
+.ob-portas-fim .ob-porta i { background: var(--color-coral); animation-duration: 600ms; }
+@keyframes ob-porta { from { opacity: 0; transform: translateY(8px) scale(.92); } }
+
+/* ---------- Abertura: a porta abre e a gente atravessa ---------- */
+.ab { position: fixed; inset: 0; z-index: 100; pointer-events: auto; animation: ab-some 200ms linear 1500ms both; }
+.ab-cena { position: absolute; inset: 0; display: grid; place-items: center; transform-origin: 50% 50%; animation: ab-entra 760ms cubic-bezier(.7,0,.84,0) 740ms both; }
+.ab-vao { position: relative; width: 104px; height: 140px; border-radius: 52px 52px 6px 6px; box-shadow: 0 0 0 200vmax var(--color-cal); perspective: 520px; }
+.ab-batente { position: absolute; inset: -7px -7px 0; border: 7px solid var(--color-tinta); border-bottom: 0; border-radius: 59px 59px 0 0; animation: ab-aparece 260ms var(--ease-placa) both; }
+.ab-folha { position: absolute; inset: 0; border-radius: 52px 52px 6px 6px; background: var(--color-tinta); transform-origin: 0 50%; backface-visibility: hidden; animation: ab-abre 560ms cubic-bezier(.65,0,.35,1) 300ms both; }
+.ab-folha i { position: absolute; right: 16px; top: 54%; width: 12px; height: 12px; border-radius: 99px; background: var(--color-coral); animation: ab-luz 300ms ease-out 120ms both; }
+@keyframes ab-aparece { from { opacity: 0; transform: scale(.9); } }
+@keyframes ab-luz { 0% { opacity: .3; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.25); } }
+@keyframes ab-abre { to { transform: rotateY(-104deg); } }
+@keyframes ab-entra { to { transform: scale(16); } }
+@keyframes ab-some { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .ab { display: none; } .ob-passo, .ob-porta, .ob-porta i { animation: none; } }

@@ -262,3 +262,18 @@ export async function excluirComprovante(id: number) {
   await q("delete from comprovantes where id=$1", [id]);
   revalidatePath("/comprovantes");
 }
+
+/** Onboarding: guarda os dados da locadora e cria as portas de uma vez. */
+export async function concluirOnboarding(_: unknown, fd: FormData): Promise<{ erro?: string; primeira?: number }> {
+  await exigirAdmin();
+  const nome = txt(fd, "locadora_nome"), qtd = Math.min(60, Math.max(1, Number(fd.get("quantidade")) || 0)), valor = num(fd, "valor");
+  if (!nome) return { erro: "Diga o seu nome completo, ele vai no contrato." };
+  await q(`update configuracoes set locadora_nome=$1, locadora_cpf=coalesce($2, locadora_cpf), locadora_telefone=coalesce($3, locadora_telefone),
+    chave_pix=coalesce($4, chave_pix), endereco_imovel=coalesce($5, endereco_imovel), cidade_assinatura=coalesce($6, cidade_assinatura)`,
+    [nome, txt(fd, "locadora_cpf"), txt(fd, "locadora_telefone"), txt(fd, "chave_pix"), txt(fd, "endereco_imovel"), txt(fd, "cidade_assinatura")]);
+  for (let i = 1; i <= qtd; i++)
+    await q("insert into kitnets (nome, valor_sugerido) values ($1,$2) on conflict do nothing", [`Kitnet ${String(i).padStart(2, "0")}`, valor]);
+  const p = await one<{ id: number }>("select id from kitnets where ativa order by nome limit 1");
+  await registrarEvento("onboarding"); // sem revalidar: a tela de boas-vindas redirecionaria antes do passo final
+  return { primeira: p?.id };
+}

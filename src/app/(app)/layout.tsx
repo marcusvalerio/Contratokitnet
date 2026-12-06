@@ -6,6 +6,7 @@ import { Logo } from "@/components/Logo";
 import { sair } from "../login/actions";
 import { RegistrarSW } from "@/components/RegistrarSW";
 import { ToastProvider } from "@/components/Toast";
+import { Abertura } from "@/components/Abertura";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <ToastProvider>
     <div className="min-h-dvh md:flex md:gap-3 md:p-3">
       <RegistrarSW />
+      <Abertura />
       <aside className="sticky top-3 hidden h-[calc(100dvh-24px)] w-[248px] shrink-0 flex-col rounded-[22px] border border-borda bg-white p-4 md:flex">
         <div className="mb-6 flex items-center gap-2 rounded-[14px] border border-borda p-2.5"><Logo tamanho={34} sub={u.empresa} /></div>
                 <NavLateral />
