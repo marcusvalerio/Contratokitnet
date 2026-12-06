@@ -263,17 +263,35 @@ export async function excluirComprovante(id: number) {
   revalidatePath("/comprovantes");
 }
 
-/** Onboarding: guarda os dados da locadora e cria as portas de uma vez. */
-export async function concluirOnboarding(_: unknown, fd: FormData): Promise<{ erro?: string; primeira?: number }> {
+/** Onboarding: guarda os dados da locadora, cria as portas e, se ela quiser, já coloca quem mora em cada uma. */
+type Morador = { porta: number; nome: string; telefone: string; valor: number; dia: number };
+export async function concluirOnboarding(_: unknown, fd: FormData): Promise<{ erro?: string; primeira?: number; vaga?: number }> {
   await exigirAdmin();
   const nome = txt(fd, "locadora_nome"), qtd = Math.min(60, Math.max(1, Number(fd.get("quantidade")) || 0)), valor = num(fd, "valor");
   if (!nome) return { erro: "Diga o seu nome completo, ele vai no contrato." };
+  let moradores: Morador[] = [];
+  try { moradores = (JSON.parse(String(fd.get("moradores") ?? "[]")) as Morador[]).filter((m) => m && m.porta >= 1 && m.porta <= qtd && String(m.nome ?? "").trim()); } catch { /* ignora */ }
   await q(`update configuracoes set locadora_nome=$1, locadora_cpf=coalesce($2, locadora_cpf), locadora_telefone=coalesce($3, locadora_telefone),
     chave_pix=coalesce($4, chave_pix), endereco_imovel=coalesce($5, endereco_imovel), cidade_assinatura=coalesce($6, cidade_assinatura)`,
     [nome, txt(fd, "locadora_cpf"), txt(fd, "locadora_telefone"), txt(fd, "chave_pix"), txt(fd, "endereco_imovel"), txt(fd, "cidade_assinatura")]);
-  for (let i = 1; i <= qtd; i++)
-    await q("insert into kitnets (nome, valor_sugerido) values ($1,$2) on conflict do nothing", [`Kitnet ${String(i).padStart(2, "0")}`, valor]);
-  const p = await one<{ id: number }>("select id from kitnets where ativa order by nome limit 1");
+  const ids = new Map<number, number>();
+  for (let i = 1; i <= qtd; i++) {
+    const n = `Kitnet ${String(i).padStart(2, "0")}`;
+    await q("insert into kitnets (nome, valor_sugerido) values ($1,$2) on conflict do nothing", [n, valor]);
+    const k = await one<{ id: number }>("select id from kitnets where nome=$1", [n]);
+    if (k) ids.set(i, k.id);
+  }
+  const hoje = hojeISO(), mes = hoje.slice(0, 8) + "01";
+  for (const m of moradores) {
+    const kit = ids.get(m.porta); if (!kit) continue;
+    const ocupada = await one("select 1 from contratos where kitnet_id=$1 and status='ativo'", [kit]); if (ocupada) continue;
+    const inq = await one<{ id: number }>("insert into inquilinos (nome, telefone) values ($1,$2) returning id", [String(m.nome).trim().slice(0, 200), String(m.telefone ?? "").replace(/\D/g, "").slice(0, 13)]);
+    const dia = Math.min(31, Math.max(1, Math.round(Number(m.dia) || 10)));
+    await q(`insert into contratos (inquilino_id,kitnet_id,valor_aluguel,dia_vencimento,data_inicio,prazo_meses,taxa_fianca,taxa_situacao,cobrar_desde)
+      values ($1,$2,$3,$4,$5,6,0,'pago',$6)`, [inq!.id, kit, Number(m.valor) > 0 ? Number(m.valor) : (valor ?? 0), dia, hoje, mes]);
+  }
+  if (moradores.length) await gerarCobrancas();
+  const vaga = await one<{ id: number }>("select k.id from kitnets k where k.ativa and not exists (select 1 from contratos c where c.kitnet_id=k.id and c.status='ativo') order by k.nome limit 1");
   await registrarEvento("onboarding"); // sem revalidar: a tela de boas-vindas redirecionaria antes do passo final
-  return { primeira: p?.id };
+  return { primeira: ids.get(1), vaga: vaga?.id };
 }

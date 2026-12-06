@@ -1,9 +1,9 @@
 -- Esquema do banco (Neon / Postgres). Já aplicado no projeto Neon "kitnets-beth".
 create table usuarios (id serial primary key, nome text not null, email text not null unique, senha_hash text not null,
   papel text not null default 'leitor' check (papel in ('admin','leitor')), criado_em timestamptz not null default now());
-create table configuracoes (id int primary key default 1 check (id=1), locadora_nome text not null default 'Elizabeth Pacheco da Silva',
+create table configuracoes (id int primary key default 1 check (id=1), locadora_nome text not null default '',
   locadora_cpf text not null default '', locadora_telefone text not null default '', locadora_email text, endereco_imovel text not null default '',
-  cidade_assinatura text not null default 'Campo Grande, RJ', chave_pix text, multa_percent numeric(5,2) not null default 10,
+  cidade_assinatura text not null default '', chave_pix text, multa_percent numeric(5,2) not null default 10,
   juros_dia_percent numeric(5,3) not null default 0.033, dias_aviso int not null default 1,
   msg_lembrete text not null default '', msg_atraso text not null default '', msg_recibo text not null default '');
 insert into configuracoes (id) values (1);

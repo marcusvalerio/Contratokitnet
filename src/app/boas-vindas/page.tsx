@@ -14,6 +14,6 @@ export default async function BoasVindas() {
   const tem = await one("select 1 from kitnets limit 1");
   if (tem) redirect("/");
   const c = await getConfig();
-  return <><Abertura /><Onboarding primeiroNome={u.nome.split(" ")[0]} cfg={{ locadora_nome: c.locadora_nome || u.nome, locadora_cpf: c.locadora_cpf ?? "", locadora_telefone: c.locadora_telefone ?? "",
+  return <><Abertura /><Onboarding primeiroNome={u.nome.split(" ")[0]} cfg={{ locadora_nome: c.locadora_nome || "", locadora_cpf: c.locadora_cpf ?? "", locadora_telefone: c.locadora_telefone ?? "",
     chave_pix: c.chave_pix ?? "", endereco_imovel: c.endereco_imovel ?? "", cidade_assinatura: c.cidade_assinatura ?? "" }} /></>;
 }
