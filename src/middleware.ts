@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 
-const PUBLICAS = ["/convite/", "/login", "/setup", "/trocar-senha", "/api/cron", "/api/autentique/webhook", "/manifest.webmanifest", "/sw.js", "/icons", "/.well-known"];
+const PUBLICAS = ["/importar", "/convite/", "/login", "/setup", "/trocar-senha", "/api/cron", "/api/autentique/webhook", "/manifest.webmanifest", "/sw.js", "/icons", "/.well-known"];
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;

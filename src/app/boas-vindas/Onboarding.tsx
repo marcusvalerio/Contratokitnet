@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Check, Loader2, Minus, Plus, X } from "lucide-re
 import { concluirOnboarding } from "../(app)/actions";
 import { Logo } from "@/components/Logo";
 import { cpfValido } from "@/lib/convite-cliente";
+import { lerLegado, receberDoLink, type Legado } from "@/lib/legado";
 
 type Cfg = Record<"locadora_nome" | "locadora_cpf" | "locadora_telefone" | "chave_pix" | "endereco_imovel" | "cidade_assinatura", string>;
 type Morador = { porta: number; nome: string; telefone: string; valor: number; dia: number };
@@ -39,6 +40,8 @@ export function Onboarding({ primeiroNome, cfg }: { primeiroNome: string; cfg: C
   const [res, enviar, pend] = useActionState(concluirOnboarding, {});
   const titulo = useRef<HTMLHeadingElement>(null), numRef = useRef<HTMLOutputElement>(null), retratos = useRef<DOMRect[] | null>(null);
   const router = useRouter();
+  const [legado, setLegado] = useState<Legado[]>([]);
+  useEffect(() => { receberDoLink(); const l = lerLegado(); if (l.pessoas.length || l.kitnets) { setLegado(l.pessoas); if (l.kitnets) setQtd(Math.min(60, l.kitnets)); } }, []);
 
   const estado = (k: string) => REGRAS[k](v[k as keyof Cfg]);
   const okCount = Object.keys(REGRAS).filter((k) => estado(k) === true).length;
@@ -152,6 +155,8 @@ export function Onboarding({ primeiroNome, cfg }: { primeiroNome: string; cfg: C
             <div className="rotulo">Passo 3 de 3</div>
             <h1 ref={titulo} tabIndex={-1} className="mt-1 text-[32px] font-medium tracking-[-.025em] outline-none">Quem já mora?</h1>
             <p className="mt-2 text-[18px] text-tinta2">Toque na porta de quem já está lá e coloque o nome. As vazias ficam para convidar depois.</p>
+            {legado.length > 0 && <TrazerDoAntigo pessoas={legado} qtd={qtd} valorPadrao={valorNum} ocupadas={moradores}
+              onUsar={(ms) => { setMoradores({ ...moradores, ...Object.fromEntries(ms.map((m) => [m.porta, m])) }); setLegado([]); vibra([8, 40, 8]); }} />}
             <div className="ob-portas ob-grade mt-5">{Array.from({ length: qtd }, (_, i) => {
               const p = i + 1, m = moradores[p];
               return <button key={p} type="button" onClick={() => { setAberta(p); vibra(6); }} aria-label={`Kitnet ${n2(p)}${m ? `: ${m.nome}` : ": vazia"}`}
@@ -180,6 +185,41 @@ export function Onboarding({ primeiroNome, cfg }: { primeiroNome: string; cfg: C
           </div>}
         </div>
       </form>
+    </div>
+  );
+}
+
+/** Inquilinos achados no app antigo: ela marca quem ainda mora e escolhe a porta de cada um. */
+function TrazerDoAntigo({ pessoas, qtd, valorPadrao, ocupadas, onUsar }: { pessoas: Legado[]; qtd: number; valorPadrao: number; ocupadas: Record<number, Morador>; onUsar: (m: Morador[]) => void }) {
+  const [sel, setSel] = useState(() => pessoas.map((p) => ({ ...p, marcado: p.ativo, porta: p.kitnet && p.kitnet <= qtd ? p.kitnet : 0 })));
+  const usadas = (i: number) => new Set([...Object.keys(ocupadas).map(Number), ...sel.filter((s, j) => j !== i && s.marcado && s.porta).map((s) => s.porta)]);
+  const prontos = sel.filter((s) => s.marcado && s.porta);
+  return (
+    <div className="ob-passo mt-4 rounded-[20px] border border-borda bg-white p-4" style={{ ["--dir" as string]: 0 }}>
+      <div className="font-medium">Trouxemos {pessoas.length} {pessoas.length === 1 ? "pessoa" : "pessoas"} do app antigo</div>
+      <p className="mt-1 text-[15px] text-tinta2">Marque quem ainda mora e confira a porta de cada um. Já deixamos marcado quem pagou nos últimos meses.</p>
+      <ul className="mt-3 divide-y divide-linha">
+        {sel.map((s, i) => {
+          const tomadas = usadas(i);
+          return (
+            <li key={i} className="flex items-center gap-3 py-2.5">
+              <input type="checkbox" className="h-6 w-6 shrink-0 accent-[#111113]" checked={s.marcado} aria-label={`${s.nome} ainda mora`}
+                onChange={(e) => setSel(sel.map((x, j) => j === i ? { ...x, marcado: e.target.checked } : x))} />
+              <div className="min-w-0 flex-1"><div className="truncate font-medium">{s.nome}</div>
+                <div className="text-[13px] text-tinta2">{s.valor ? brl(s.valor) : "sem valor"}{s.ultimo && ` · último registro ${s.ultimo}`}</div></div>
+              <select className="input !h-12 !w-[104px] !px-2 !text-[16px]" value={s.porta} disabled={!s.marcado} aria-label={`Porta de ${s.nome}`}
+                onChange={(e) => setSel(sel.map((x, j) => j === i ? { ...x, porta: Number(e.target.value) } : x))}>
+                <option value={0}>Porta…</option>
+                {Array.from({ length: qtd }, (_, k) => k + 1).map((n) => <option key={n} value={n} disabled={tomadas.has(n)}>{String(n).padStart(2, "0")}</option>)}
+              </select>
+            </li>
+          );
+        })}
+      </ul>
+      <button type="button" className="btn-primary mt-3 !h-12 w-full" disabled={!prontos.length}
+        onClick={() => onUsar(prontos.map((s) => ({ porta: s.porta, nome: s.nome, telefone: "", valor: s.valor || valorPadrao, dia: s.dia })))}>
+        {prontos.length ? `Colocar ${prontos.length} nas portas` : "Marque e escolha a porta"}</button>
+      <p className="mt-2 text-[13px] text-tinta2">O app antigo não guardava WhatsApp nem CPF. Depois você completa na ficha de cada inquilino.</p>
     </div>
   );
 }
