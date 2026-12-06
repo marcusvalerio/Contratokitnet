@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
 import { q, HOJE, escopo } from "@/lib/db";
-import { gerarCobrancas, getConfig, SELECT_COBRANCA, type CobrancaView } from "@/lib/dados";
+import { gerarCobrancas, SELECT_COBRANCA, type CobrancaView } from "@/lib/dados";
 import { enviarPush } from "@/lib/push";
 import { brl } from "@/lib/format";
 
-/** Rodado diariamente pela Vercel Cron (vercel.json). Para cada empresa: gera cobranças e avisa por push. */
+/** Roda todo dia de manhã (Vercel Cron, vercel.json). Para cada cobrança em aberto, avisa quem edita a empresa:
+ *  - na véspera: "vence amanhã";
+ *  - no dia: "vence hoje";
+ *  - 2 dias depois sem baixa: "Já foi pago?" com dois botões, dar baixa ou mandar outra cobrança;
+ *  - depois disso, a cada 5 dias, o mesmo lembrete, até ela dar baixa. */
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   if (secret && req.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ erro: "não autorizado" }, { status: 401 });
@@ -13,22 +17,21 @@ export async function GET(req: Request) {
   for (const { id } of empresas) {
     resumo.push(await escopo.run(id, async () => {
       await gerarCobrancas();
-      const cfg = await getConfig();
-      if (!cfg) return { empresa: id, enviados: 0 };
-      const lista = await q<CobrancaView>(`${SELECT_COBRANCA} where b.status='pendente' and b.vencimento <= ${HOJE} + $1::int order by b.vencimento`, [cfg.dias_aviso]);
-      const editores = (await q<{ id: number }>("select id from usuarios where empresa_id=$1 and papel='admin'", [id])).map((x) => x.id);
-      const todos = (await q<{ id: number }>("select id from usuarios where empresa_id=$1", [id])).map((x) => x.id);
+      const lista = await q<CobrancaView>(`${SELECT_COBRANCA} where b.status='pendente' and b.vencimento <= ${HOJE} + 1 order by b.vencimento`);
+      const editores = (await q<{ id: number }>("select id from usuarios where empresa_id=$1 and papel in ('admin','super')", [id])).map((x) => x.id);
       let enviados = 0;
-      for (const b of lista.filter((x) => x.dias >= 0)) {
-        const quando = b.dias === 0 ? "vence hoje" : b.dias === 1 ? "vence amanhã" : `vence em ${b.dias} dias`;
-        enviados += await enviarPush(editores, { title: `Aluguel de ${b.inquilino.split(" ")[0]} ${quando}`, body: `${b.kitnet} · ${brl(b.valor)}. Toque para mandar o lembrete no WhatsApp.`, url: `/cobrancas/${b.id}/whatsapp`, tag: `cob-${b.id}` });
+      for (const b of lista) {
+        const nome = b.inquilino.split(" ")[0], atraso = -b.dias, valor = brl(Number(b.valor) - Number(b.valor_recebido ?? 0));
+        if (b.dias === 1)
+          enviados += await enviarPush(editores, { title: `${b.kitnet}: ${nome} vence amanhã`, body: `${valor}. Toque para mandar o lembrete no WhatsApp.`, url: `/cobrancas/${b.id}/whatsapp`, tag: `cob-${b.id}` });
+        else if (b.dias === 0)
+          enviados += await enviarPush(editores, { title: `${b.kitnet}: ${nome} vence hoje`, body: `${valor}. Se já caiu o Pix, toque em "Já foi pago".`, url: `/?receber=${b.id}`, tag: `cob-${b.id}`,
+            actions: [{ action: "pago", title: "Já foi pago" }, { action: "cobrar", title: "Lembrar no WhatsApp" }], urls: { pago: `/?receber=${b.id}`, cobrar: `/cobrancas/${b.id}/whatsapp` } });
+        else if (atraso === 2 || (atraso > 2 && (atraso - 2) % 5 === 0))
+          enviados += await enviarPush(editores, { title: `${b.kitnet}: ${nome} já pagou?`, body: `Venceu há ${atraso} dias e ainda não tem baixa. ${valor} em aberto.`, url: `/?receber=${b.id}`, tag: `cob-${b.id}`,
+            actions: [{ action: "pago", title: "Sim, dar baixa" }, { action: "cobrar", title: "Cobrar de novo" }], urls: { pago: `/?receber=${b.id}`, cobrar: `/cobrancas/${b.id}/whatsapp` } });
       }
-      const atrasados = lista.filter((x) => x.dias < 0);
-      if (atrasados.length) {
-        const total = atrasados.reduce((s, b) => s + Number(b.valor), 0);
-        enviados += await enviarPush(todos, { title: `${atrasados.length} aluguel(is) em atraso`, body: `${atrasados.map((b) => b.inquilino.split(" ")[0]).join(", ")} · total ${brl(total)}`, url: "/cobrancas?f=atrasadas", tag: "atrasados" });
-      }
-      return { empresa: id, vencendo: lista.length - atrasados.length, atrasados: atrasados.length, enviados };
+      return { empresa: id, emAberto: lista.length, enviados };
     }));
   }
   return NextResponse.json(resumo);

@@ -10,7 +10,7 @@ function configurar() {
   return (ok = true);
 }
 
-export async function enviarPush(usuarioIds: number[], payload: { title: string; body: string; url?: string; tag?: string }) {
+export async function enviarPush(usuarioIds: number[], payload: { title: string; body: string; url?: string; tag?: string; actions?: { action: string; title: string }[]; urls?: Record<string, string> }) {
   if (!configurar()) return 0;
   const subs = await q<{ id: number; endpoint: string; p256dh: string; auth: string }>(
     "select * from push_subscriptions where usuario_id = any($1)", [usuarioIds]);

@@ -45,24 +45,27 @@ export default async function Admin() {
             {empresas.map((e) => {
               const u = usos.get(e.id); const sd = u ? saude(u) : null;
               return (
-                <div key={e.id} className="card !p-4">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <div className="min-w-48 flex-1">
-                      <div className="flex flex-wrap items-center gap-2"><span className="font-medium">{e.nome}</span>{sd ? <span className={`badge ${COR[sd.nivel]}`}>{sd.texto}</span> : <span className="badge bg-linha text-tinta2">Desativada</span>}</div>
-                      <div className="text-meta text-tinta2">{e.usuarios} acesso(s){u?.ultimo_acesso && ` · último login ${new Date(u.ultimo_acesso).toLocaleDateString("pt-BR")}`}</div>
+                <article key={e.id} className="card !p-4 space-y-4">
+                  <header className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="truncate font-medium">{e.nome}</h3>
+                      <p className="text-meta text-tinta2">{e.usuarios} acesso(s){u?.ultimo_acesso && ` · último login ${new Date(u.ultimo_acesso).toLocaleDateString("pt-BR")}`}</p>
                     </div>
-                    {e.ativa && <BotaoAcao className="btn-ghost" acao={entrarNaEmpresa.bind(null, e.id)}>Entrar</BotaoAcao>}
-                    <BotaoAcao className="btn-ghost" acao={alternarEmpresa.bind(null, e.id)} confirmar={e.ativa ? `Desativar ${e.nome}? Os acessos dela param de funcionar.` : undefined}>{e.ativa ? "Desativar" : "Reativar"}</BotaoAcao>
-                  </div>
+                    {sd ? <span className={`badge shrink-0 ${COR[sd.nivel]}`}>{sd.texto}</span> : <span className="badge shrink-0 bg-linha text-tinta2">Desativada</span>}
+                  </header>
                   {u && (
-                    <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-linha pt-3 sm:grid-cols-3 lg:grid-cols-6">
+                    <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-xl bg-linha lg:grid-cols-6">
                       {[["Mês fechado", `${u.pagas}/${u.cobrancas}`], ["Atrasadas", String(u.atrasadas)], ["Ocupação", `${u.ocupadas}/${u.kitnets}`],
-                        ["Ações 7 dias", String(u.acoes7)], ["Baixas 30 dias", String(u.baixas30)], ["Dias até a baixa", u.dias_baixa == null ? "—" : String(u.dias_baixa)]].map(([t, v]) => (
-                        <div key={t}><dt className="rotulo">{t}</dt><dd className="mono text-[17px]">{v}</dd></div>
+                        ["Ações 7d", String(u.acoes7)], ["Baixas 30d", String(u.baixas30)], ["Dias p/ baixa", u.dias_baixa == null ? "—" : String(u.dias_baixa)]].map(([t, v]) => (
+                        <div key={t} className="bg-white px-3 py-2.5"><dt className="rotulo truncate">{t}</dt><dd className="mono mt-0.5 text-[17px]">{v}</dd></div>
                       ))}
                     </dl>
                   )}
-                </div>
+                  <footer className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
+                    {e.ativa && <BotaoAcao className="btn-ghost w-full sm:w-auto" acao={entrarNaEmpresa.bind(null, e.id)}>Entrar</BotaoAcao>}
+                    <BotaoAcao className={`btn-ghost w-full sm:w-auto ${e.ativa ? "" : "col-span-2"}`} acao={alternarEmpresa.bind(null, e.id)} confirmar={e.ativa ? `Desativar ${e.nome}? Os acessos dela param de funcionar.` : undefined}>{e.ativa ? "Desativar" : "Reativar"}</BotaoAcao>
+                  </footer>
+                </article>
               );
             })}
           </div>

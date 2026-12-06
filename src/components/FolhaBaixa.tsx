@@ -13,6 +13,8 @@ export function BotaoRecebi({ c }: { c: { id: number; inquilino: string; kitnet:
   const [pend, iniciar] = useTransition();
   const [erro, setErro] = useState<string | null>(null);
   const toast = useToast();
+  // veio da notificação "Já foi pago?": abre a folha direto
+  useEffect(() => { const u = new URL(location.href); if (u.searchParams.get("receber") === String(c.id)) { ref.current?.showModal(); u.searchParams.delete("receber"); history.replaceState(null, "", u.pathname + u.search); } }, [c.id]);
   useEffect(() => { const d = ref.current; const f = () => { setOutro(false); setErro(null); }; d?.addEventListener("close", f); return () => d?.removeEventListener("close", f); }, []);
 
   const receber = (forma: string) => {
