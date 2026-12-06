@@ -37,14 +37,14 @@ export async function gerarCobrancas() {
 
 export type CobrancaView = {
   id: number; contrato_id: number; competencia: string; vencimento: string; valor: string; status: string;
-  pago_em: string | null; valor_pago: string | null; forma_pagamento: string | null; observacao: string | null;
+  pago_em: string | null; valor_pago: string | null; valor_recebido: string; nome_pix: string | null; forma_pagamento: string | null; observacao: string | null;
   ultimo_lembrete_em: string | null; inquilino_id: number; inquilino: string; telefone: string; kitnet: string;
   dias: number; // dias até o vencimento (negativo = atrasado)
 };
 
 export const SELECT_COBRANCA = `
   select b.id, b.contrato_id, b.competencia::text, b.vencimento::text, b.valor, b.status, b.pago_em::text,
-    b.valor_pago, b.forma_pagamento, b.observacao, b.ultimo_lembrete_em::text,
+    b.valor_pago, b.valor_recebido, b.forma_pagamento, b.observacao, b.ultimo_lembrete_em::text, i.nome_pix,
     i.id as inquilino_id, i.nome as inquilino, i.telefone, k.nome as kitnet,
     (b.vencimento - ${HOJE})::int as dias
   from cobrancas b join contratos c on c.id = b.contrato_id

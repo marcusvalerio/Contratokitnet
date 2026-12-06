@@ -1,54 +1,34 @@
 import Link from "next/link";
-import { q } from "@/lib/db";
 import { exigirUsuario, podeEditar } from "@/lib/auth";
-import { brl, dataBR } from "@/lib/format";
+import { portasDoMes } from "@/lib/portas";
 import { FormKitnet } from "@/components/FormKitnet";
-import { BotaoAcao } from "@/components/Botoes";
-import { excluirKitnet } from "../actions";
-
-type K = { id: number; nome: string; descricao: string | null; valor_sugerido: string | null; ativa: boolean; contrato_id: number | null; inquilino: string | null; valor: string | null; desde: string | null; ultima_saida: string | null };
+import { Porta, numeroKitnet } from "@/components/Porta";
+import { EstadoVazio } from "@/components/EstadoVazio";
 
 export default async function Kitnets() {
   const u = await exigirUsuario();
-  const lista = await q<K>(`select k.*, c.id contrato_id, i.nome inquilino, c.valor_aluguel valor, c.data_inicio::text desde,
-      (select max(data_saida)::text from contratos x where x.kitnet_id=k.id) ultima_saida
-    from kitnets k left join contratos c on c.kitnet_id=k.id and c.status='ativo' left join inquilinos i on i.id=c.inquilino_id
-    where k.ativa order by k.nome`);
-  const livres = lista.filter((k) => !k.contrato_id).length;
+  const portas = await portasDoMes();
+  const vagas = portas.filter((p) => !p.contrato_id).length;
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><h1 className="titulo-tela">Kitnets</h1><p className="text-sm text-tinta2">{lista.length - livres} ocupadas · {livres} livres</p></div>
+      <div className="flex flex-wrap items-end justify-between gap-3 pt-2">
+        <div><h1 className="titulo-tela">Kitnets</h1><p className="mt-1 text-tinta2">{portas.length - vagas} ocupadas · {vagas} vagas</p></div>
         {podeEditar(u) && <FormKitnet />}
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {lista.map((k) => (
-          <div key={k.id} className={`card border-l-4 ${k.contrato_id ? "border-tinta" : "border-coral"}`}>
-            <div className="flex items-start justify-between">
-              <div>
-                <div className="mono text-[20px]">{k.nome}</div>
-                {k.descricao && <div className="text-sm text-tinta2">{k.descricao}</div>}
+      {portas.length === 0 ? <div className="card"><EstadoVazio titulo="Nenhuma kitnet ainda" texto="Cadastre cada porta do prédio com nome ou número e o valor sugerido." /></div> : (
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {portas.map((p) => (
+            <Link key={p.id} href={`/kitnets/${p.id}`} className="card flex items-center gap-4 !p-4 transition-colors hover:border-tinta3">
+              <div className="w-16 shrink-0"><Porta numero={numeroKitnet(p.nome)} estado={p.estado} detalhe={p.detalhe} tamanho="sm" /></div>
+              <div className="min-w-0">
+                <div className="font-medium">{p.nome}</div>
+                <div className="truncate text-meta text-tinta2">{p.inquilino ?? (p.convite === "recebido" ? "Cadastro para conferir" : p.convite ? "Convite enviado" : "Vaga")}</div>
+                <div className="mt-1 text-meta">{p.detalhe}</div>
               </div>
-              <span className={`badge ${k.contrato_id ? "bg-pago-bg text-pago" : "bg-alerta-bg text-alerta"}`}>{k.contrato_id ? "Ocupada" : "Livre"}</span>
-            </div>
-            <div className="mt-3 text-sm">
-              {k.contrato_id ? (
-                <Link href={`/contratos/${k.contrato_id}`} className="block hover:underline"><b>{k.inquilino}</b> · {brl(k.valor)} · desde {dataBR(k.desde)}</Link>
-              ) : (
-                <span className="text-tinta2">{k.ultima_saida ? `Vaga desde ${dataBR(k.ultima_saida)}` : "Nunca alugada"}{k.valor_sugerido && ` · sugerido ${brl(k.valor_sugerido)}`}</span>
-              )}
-            </div>
-            {podeEditar(u) && (
-              <div className="mt-3 flex flex-wrap items-center gap-4">
-                <FormKitnet k={k} />
-                {!k.contrato_id && <Link href="/contratos/novo" className="text-sm font-semibold text-tinta underline decoration-coral decoration-2 underline-offset-4">Alugar</Link>}
-                {!k.contrato_id && <BotaoAcao className="text-sm font-semibold text-atraso" acao={excluirKitnet.bind(null, k.id)} confirmar={`Remover ${k.nome}?`}>Remover</BotaoAcao>}
-              </div>
-            )}
-          </div>
-        ))}
-        {lista.length === 0 && <div className="card text-tinta2">Cadastre suas kitnets para começar.</div>}
-      </div>
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

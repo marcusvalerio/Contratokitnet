@@ -5,6 +5,9 @@ import { redirect } from "next/navigation";
 import { q, one } from "@/lib/db";
 import { exigirAdmin } from "@/lib/auth";
 import { gerarCobrancas } from "@/lib/dados";
+import { registrarEvento } from "@/lib/eventos";
+import { gerarToken, hashToken } from "@/lib/convite";
+import { hojeISO } from "@/lib/format";
 
 const txt = (fd: FormData, k: string) => { const v = String(fd.get(k) ?? "").trim(); return v || null; };
 const num = (fd: FormData, k: string) => {
@@ -42,10 +45,10 @@ export async function salvarInquilino(_: unknown, fd: FormData): Promise<Res> {
   const id = num(fd, "id");
   const nome = txt(fd, "nome"), telefone = txt(fd, "telefone");
   if (!nome || !telefone) return { erro: "Nome e telefone são obrigatórios." };
-  const vals = [nome, txt(fd, "cpf"), txt(fd, "rg"), telefone, txt(fd, "email"), txt(fd, "contato_parente"), txt(fd, "endereco_anterior"), txt(fd, "observacoes")];
+  const vals = [nome, txt(fd, "cpf"), txt(fd, "rg"), telefone, txt(fd, "email"), txt(fd, "contato_parente"), txt(fd, "endereco_anterior"), txt(fd, "observacoes"), txt(fd, "nome_pix")];
   let novoId = id;
-  if (id) await q("update inquilinos set nome=$1,cpf=$2,rg=$3,telefone=$4,email=$5,contato_parente=$6,endereco_anterior=$7,observacoes=$8 where id=$9", [...vals, id]);
-  else novoId = (await one<{ id: number }>("insert into inquilinos (nome,cpf,rg,telefone,email,contato_parente,endereco_anterior,observacoes) values ($1,$2,$3,$4,$5,$6,$7,$8) returning id", vals))!.id;
+  if (id) await q("update inquilinos set nome=$1,cpf=$2,rg=$3,telefone=$4,email=$5,contato_parente=$6,endereco_anterior=$7,observacoes=$8,nome_pix=$9 where id=$10", [...vals, id]);
+  else novoId = (await one<{ id: number }>("insert into inquilinos (nome,cpf,rg,telefone,email,contato_parente,endereco_anterior,observacoes,nome_pix) values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id", vals))!.id;
   tudo();
   redirect(`/inquilinos/${novoId}${id ? "" : "?novo=1"}`);
 }
@@ -74,6 +77,7 @@ export async function criarContrato(_: unknown, fd: FormData): Promise<Res> {
      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning id`,
     [inq, kit, valor, dia, inicio, num(fd, "prazo_meses") ?? 6, num(fd, "taxa_fianca") ?? 0, situ, situ === "data_acordada" ? txt(fd, "taxa_data") : null, txt(fd, "local_assinatura"), txt(fd, "cobrar_desde") ?? inicio]);
   await gerarCobrancas();
+  await registrarEvento("contrato", r!.id);
   tudo();
   redirect(`/contratos/${r!.id}?novo=1`);
 }
@@ -84,6 +88,7 @@ export async function encerrarContrato(_: unknown, fd: FormData): Promise<Res> {
   if (!id || !saida) return { erro: "Informe a data de saída." };
   await q("update contratos set status='encerrado', data_saida=$2, motivo_saida=$3 where id=$1", [id, saida, txt(fd, "motivo_saida")]);
   await q("update cobrancas set status='cancelado' where contrato_id=$1 and status='pendente' and vencimento > $2", [id, saida]);
+  await registrarEvento("saida", id);
   tudo();
   return { ok: "Contrato encerrado." };
 }
@@ -108,33 +113,116 @@ export async function salvarAutentique(id: number, dados: { autentique_id: strin
 }
 
 // ---------- Cobranças ----------
-export async function registrarPagamento(_: unknown, fd: FormData): Promise<Res> {
-  await exigirAdmin();
-  const id = num(fd, "id");
-  if (!id) return { erro: "Cobrança inválida." };
-  await q("update cobrancas set status='pago', pago_em=$2, valor_pago=$3, forma_pagamento=$4, observacao=$5 where id=$1",
-    [id, txt(fd, "pago_em"), num(fd, "valor_pago"), txt(fd, "forma_pagamento") ?? "Pix", txt(fd, "observacao")]);
-  tudo();
-  return { ok: "Pagamento registrado!" };
+/** Recalcula a cobrança a partir dos pagamentos não estornados. Pago quando o recebido cobre o aluguel. */
+async function recalcular(cobrancaId: number) {
+  await q(`with p as (select coalesce(sum(valor),0) total, max(pago_em) ultimo,
+        (select forma from pagamentos where cobranca_id=$1 and estornado_em is null order by criado_em desc limit 1) forma
+      from pagamentos where cobranca_id=$1 and estornado_em is null)
+    update cobrancas b set valor_recebido=p.total,
+      status = case when p.total >= b.valor then 'pago' else 'pendente' end,
+      pago_em = case when p.total >= b.valor then p.ultimo end,
+      valor_pago = case when p.total > 0 then p.total end,
+      forma_pagamento = p.forma
+    from p where b.id=$1`, [cobrancaId]);
 }
 
-export async function desfazerPagamento(id: number) {
+export type ResBaixa = { erro?: string; pagamentoId?: number; quitou?: boolean; restante?: number };
+/** Baixa: valor cheio por padrão; "outro valor" vira pagamento parcial e o saldo continua na fila. */
+export async function darBaixa(c: { id: number; forma: string; valor?: number | null; data?: string | null; observacao?: string | null }): Promise<ResBaixa> {
+  const eu = await exigirAdmin();
+  const b = await one<{ valor: string; valor_recebido: string; status: string }>("select valor, valor_recebido, status from cobrancas where id=$1", [c.id]);
+  if (!b || b.status === "cancelado") return { erro: "Cobrança não encontrada." };
+  const saldo = Number(b.valor) - Number(b.valor_recebido);
+  const valor = c.valor && c.valor > 0 ? c.valor : saldo;
+  if (!(valor > 0)) return { erro: "Essa cobrança já está paga." };
+  const r = await one<{ id: number }>("insert into pagamentos (cobranca_id, valor, forma, pago_em, observacao, usuario_id) values ($1,$2,$3,$4,$5,$6) returning id",
+    [c.id, valor, c.forma, c.data || hojeISO(), c.observacao ?? null, eu.id]);
+  await recalcular(c.id);
+  await registrarEvento("baixa", c.id);
+  tudo();
+  const restante = Math.max(0, saldo - valor);
+  return { pagamentoId: r!.id, quitou: restante <= 0.004, restante };
+}
+
+/** Desfazer: o pagamento é estornado, não apagado. O histórico fica. */
+export async function estornarPagamento(pagamentoId: number) {
   await exigirAdmin();
-  await q("update cobrancas set status='pendente', pago_em=null, valor_pago=null, forma_pagamento=null where id=$1", [id]);
+  const p = await one<{ cobranca_id: number }>("update pagamentos set estornado_em=now() where id=$1 and estornado_em is null returning cobranca_id", [pagamentoId]);
+  if (!p) return;
+  await recalcular(p.cobranca_id);
+  await registrarEvento("baixa_estornada", p.cobranca_id);
   tudo();
 }
 
+export async function desfazerPagamento(cobrancaId: number) {
+  await exigirAdmin();
+  await q("update pagamentos set estornado_em=now() where cobranca_id=$1 and estornado_em is null", [cobrancaId]);
+  await recalcular(cobrancaId);
+  await registrarEvento("baixa_estornada", cobrancaId);
+  tudo();
+}
+
+/** Só sabemos que o WhatsApp foi aberto; "enviada" depende da Beth confirmar. */
 export async function marcarLembrete(id: number) {
   await exigirAdmin();
+  await registrarEvento("whatsapp_aberto", id);
+}
+export async function confirmarEnvio(id: number) {
+  await exigirAdmin();
   await q("update cobrancas set ultimo_lembrete_em=now() where id=$1", [id]);
+  await registrarEvento("cobranca_enviada", id);
   tudo();
+}
+
+// ---------- Convite de cadastro ----------
+export async function criarConvite(kitnetId: number) {
+  await exigirAdmin();
+  const ocupada = await one("select 1 from contratos where kitnet_id=$1 and status='ativo'", [kitnetId]);
+  if (ocupada) throw new Error("Essa kitnet já está ocupada.");
+  await q("update convites set status='cancelado', dados=null where kitnet_id=$1 and status='aberto'", [kitnetId]);
+  const token = gerarToken();
+  const r = await one<{ id: number }>("insert into convites (kitnet_id, token_hash, expira_em) values ($1,$2, now() + interval '7 days') returning id", [kitnetId, hashToken(token)]);
+  await registrarEvento("convite_criado", r!.id);
+  tudo();
+  return { token };
+}
+
+export async function cancelarConvite(id: number) {
+  await exigirAdmin();
+  await q("update convites set status='cancelado', dados=null where id=$1 and status in ('aberto','recebido')", [id]);
+  tudo();
+}
+
+export async function recusarConvite(id: number) {
+  await exigirAdmin();
+  await q("update convites set status='recusado', dados=null where id=$1 and status='recebido'", [id]);
+  await registrarEvento("convite_recusado", id);
+  tudo();
+  redirect("/kitnets");
+}
+
+/** Aprovar: o cadastro conferido vira inquilino e o contrato abre já com inquilino e kitnet. */
+export async function aprovarConvite(_: unknown, fd: FormData): Promise<Res> {
+  await exigirAdmin();
+  const id = num(fd, "convite_id");
+  const c = await one<{ kitnet_id: number; status: string }>("select kitnet_id, status from convites where id=$1", [id]);
+  if (!c || c.status !== "recebido") return { erro: "Esse cadastro não está aguardando conferência." };
+  const nome = txt(fd, "nome"), telefone = txt(fd, "telefone");
+  if (!nome || !telefone) return { erro: "Nome e WhatsApp são obrigatórios." };
+  const r = await one<{ id: number }>(`insert into inquilinos (nome,cpf,rg,telefone,email,contato_parente,endereco_anterior,observacoes,nome_pix)
+    values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id`,
+    [nome, txt(fd, "cpf"), txt(fd, "rg"), telefone, txt(fd, "email"), txt(fd, "contato_parente"), txt(fd, "endereco_anterior"), txt(fd, "observacoes"), txt(fd, "nome_pix")]);
+  await q("update convites set status='aprovado', dados=null where id=$1", [id]);
+  await registrarEvento("convite_aprovado", id);
+  tudo();
+  redirect(`/contratos/novo?inquilino=${r!.id}&kitnet=${c.kitnet_id}`);
 }
 
 // ---------- Configurações / usuários ----------
 export async function salvarConfig(_: unknown, fd: FormData): Promise<Res> {
   await exigirAdmin();
   const campos = ["locadora_nome","locadora_cpf","locadora_telefone","endereco_imovel","cidade_assinatura","chave_pix","msg_lembrete","msg_atraso","msg_recibo"];
-  await q(`update configuracoes set ${campos.map((c, i) => `${c}=$${i + 1}`).join(",")}, multa_percent=$10, juros_dia_percent=$11, dias_aviso=$12 where id=1`,
+  await q(`update configuracoes set ${campos.map((c, i) => `${c}=$${i + 1}`).join(",")}, multa_percent=$10, juros_dia_percent=$11, dias_aviso=$12`,
     [...campos.map((c) => txt(fd, c) ?? (c === "chave_pix" ? null : "")), num(fd, "multa_percent") ?? 10, num(fd, "juros_dia_percent") ?? 0.033, num(fd, "dias_aviso") ?? 1]);
   tudo();
   return { ok: "Ajustes salvos!" };

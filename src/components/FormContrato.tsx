@@ -4,8 +4,9 @@ import { FormAcao, Campo } from "./FormAcao";
 import { criarContrato } from "@/app/(app)/actions";
 
 type Opt = { id: number; nome: string; valor_sugerido?: string | null };
-export function FormContrato({ inquilinos, kitnets, inquilinoId, hoje, cidade }: { inquilinos: Opt[]; kitnets: Opt[]; inquilinoId?: number; hoje: string; cidade: string }) {
-  const [valor, setValor] = useState("");
+export function FormContrato({ inquilinos, kitnets, inquilinoId, kitnetId, hoje, cidade }: { inquilinos: Opt[]; kitnets: Opt[]; inquilinoId?: number; kitnetId?: number; hoje: string; cidade: string }) {
+  const sug = kitnets.find((x) => x.id === kitnetId)?.valor_sugerido;
+  const [valor, setValor] = useState(sug ? Number(sug).toFixed(2).replace(".", ",") : "");
   const [taxa, setTaxa] = useState("pago");
   const [antigo, setAntigo] = useState(false);
   return (
@@ -20,7 +21,7 @@ export function FormContrato({ inquilinos, kitnets, inquilinoId, hoje, cidade }:
             </select>
           </Campo>
           <Campo label="Kitnet (livres) *">
-            <select className="input" name="kitnet_id" defaultValue="" required
+            <select className="input" name="kitnet_id" defaultValue={kitnetId ?? ""} required
               onChange={(e) => { const k = kitnets.find((x) => x.id === Number(e.target.value)); if (k?.valor_sugerido && !valor) setValor(Number(k.valor_sugerido).toFixed(2).replace(".", ",")); }}>
               <option value="" disabled>{kitnets.length ? "Selecione…" : "Nenhuma kitnet livre"}</option>
               {kitnets.map((k) => <option key={k.id} value={k.id}>{k.nome}</option>)}

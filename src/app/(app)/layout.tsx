@@ -5,6 +5,7 @@ import { NavLateral, NavInferior } from "@/components/Nav";
 import { Logo } from "@/components/Logo";
 import { sair } from "../login/actions";
 import { RegistrarSW } from "@/components/RegistrarSW";
+import { ToastProvider } from "@/components/Toast";
 
 export const dynamic = "force-dynamic";
 
@@ -12,12 +13,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const u = await exigirUsuario();
   const iniciais = u.nome.split(" ").map((x) => x[0]).slice(0, 2).join("").toUpperCase();
   return (
+    <ToastProvider>
     <div className="min-h-dvh md:flex md:gap-3 md:p-3">
       <RegistrarSW />
       <aside className="sticky top-3 hidden h-[calc(100dvh-24px)] w-[248px] shrink-0 flex-col rounded-[22px] border border-borda bg-white p-4 md:flex">
         <div className="mb-6 flex items-center gap-2 rounded-[14px] border border-borda p-2.5"><Logo tamanho={34} sub={u.empresa} /></div>
-        <div className="rotulo mb-2 px-3">Gestão</div>
-        <NavLateral />
+                <NavLateral />
         <div className="mt-auto space-y-1">
           {u.papel === "super" && <Link href="/admin" className="flex min-h-10 items-center gap-3 rounded-[12px] px-3 text-[14.5px] text-tinta2 hover:bg-raso"><Building2 size={17} strokeWidth={1.8} />Trocar de empresa</Link>}
           <div className="flex items-center gap-3 rounded-[14px] bg-cal p-2.5">
@@ -38,5 +39,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <main className="entra mx-auto w-full max-w-[1320px] flex-1 px-4 pb-32 pt-2 md:px-6 md:py-5">{children}</main>
       <NavInferior />
     </div>
+    </ToastProvider>
   );
 }

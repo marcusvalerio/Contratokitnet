@@ -4,6 +4,8 @@ import { exigirSuper } from "@/lib/auth";
 import { FormAcao, Campo } from "@/components/FormAcao";
 import { BotaoAcao } from "@/components/Botoes";
 import { Logo } from "@/components/Logo";
+import { ToastProvider } from "@/components/Toast";
+import { usoDaEmpresa, saude } from "@/lib/central";
 import { criarEmpresa, criarAcesso, resetarSenha, removerAcesso, alternarEmpresa, entrarNaEmpresa } from "./actions";
 import { sair } from "../login/actions";
 
@@ -19,7 +21,11 @@ export default async function Admin() {
     q<U>("select u.id, u.nome, u.email, u.papel, u.empresa_id, e.nome empresa, u.troca_senha from usuarios u left join empresas e on e.id=u.empresa_id order by e.nome nulls first, u.nome"),
   ]);
   const PAPEL: Record<string, string> = { super: "Admin geral", admin: "Edita", leitor: "Só vê" };
+  const usos = new Map((await Promise.all(empresas.filter((e) => e.ativa).map((e) => usoDaEmpresa(e.id)))).map((u) => [u.empresa_id, u]));
+  const ativas = [...usos.values()].filter((u) => saude(u).nivel === "ativa").length;
+  const COR = { ativa: "bg-pago-bg text-pago", esfriando: "bg-aco-claro text-tinta", parada: "bg-atraso-bg text-atraso", nova: "bg-linha text-tinta2" } as const;
   return (
+    <ToastProvider>
     <div className="min-h-dvh">
       <header className="flex items-center justify-between bg-tinta px-5 py-4 text-cal">
         <Logo claro />
@@ -31,20 +37,34 @@ export default async function Admin() {
       </header>
       <main className="mx-auto max-w-5xl space-y-8 p-5 md:p-8">
         <section>
-          <h1 className="titulo-tela">Empresas</h1>
-          <p className="mt-1 text-tinta2">Cada empresa tem seus próprios inquilinos, kitnets, cobranças e acessos. Os dados não se misturam.</p>
-          <div className="mt-4 divide-y divide-linha rounded-[10px] border border-borda bg-white">
-            {empresas.length === 0 && <p className="p-5 text-tinta2">Nenhuma empresa ainda. Crie a primeira abaixo.</p>}
-            {empresas.map((e) => (
-              <div key={e.id} className="flex flex-wrap items-center gap-3 p-4">
-                <div className="flex-1">
-                  <div className="font-semibold">{e.nome}</div>
-                  <div className="text-meta text-tinta2">{e.usuarios} acesso(s){!e.ativa && " · desativada"}</div>
+          <div className="rotulo">Central</div>
+          <h1 className="titulo-tela mt-1">Como os donos estão usando</h1>
+          <p className="mt-1 text-tinta2">{empresas.length} empresa(s) · {ativas} usaram nos últimos 7 dias. Aqui aparecem só contagens de uso, nunca dados de inquilinos.</p>
+          <div className="mt-4 space-y-3">
+            {empresas.length === 0 && <div className="card text-tinta2">Nenhuma empresa ainda. Crie a primeira abaixo.</div>}
+            {empresas.map((e) => {
+              const u = usos.get(e.id); const sd = u ? saude(u) : null;
+              return (
+                <div key={e.id} className="card !p-4">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="min-w-48 flex-1">
+                      <div className="flex flex-wrap items-center gap-2"><span className="font-medium">{e.nome}</span>{sd ? <span className={`badge ${COR[sd.nivel]}`}>{sd.texto}</span> : <span className="badge bg-linha text-tinta2">Desativada</span>}</div>
+                      <div className="text-meta text-tinta2">{e.usuarios} acesso(s){u?.ultimo_acesso && ` · último login ${new Date(u.ultimo_acesso).toLocaleDateString("pt-BR")}`}</div>
+                    </div>
+                    {e.ativa && <BotaoAcao className="btn-ghost" acao={entrarNaEmpresa.bind(null, e.id)}>Entrar</BotaoAcao>}
+                    <BotaoAcao className="btn-ghost" acao={alternarEmpresa.bind(null, e.id)} confirmar={e.ativa ? `Desativar ${e.nome}? Os acessos dela param de funcionar.` : undefined}>{e.ativa ? "Desativar" : "Reativar"}</BotaoAcao>
+                  </div>
+                  {u && (
+                    <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-linha pt-3 sm:grid-cols-3 lg:grid-cols-6">
+                      {[["Mês fechado", `${u.pagas}/${u.cobrancas}`], ["Atrasadas", String(u.atrasadas)], ["Ocupação", `${u.ocupadas}/${u.kitnets}`],
+                        ["Ações 7 dias", String(u.acoes7)], ["Baixas 30 dias", String(u.baixas30)], ["Dias até a baixa", u.dias_baixa == null ? "—" : String(u.dias_baixa)]].map(([t, v]) => (
+                        <div key={t}><dt className="rotulo">{t}</dt><dd className="mono text-[17px]">{v}</dd></div>
+                      ))}
+                    </dl>
+                  )}
                 </div>
-                {e.ativa && <BotaoAcao className="btn-primary" acao={entrarNaEmpresa.bind(null, e.id)}>Entrar</BotaoAcao>}
-                <BotaoAcao className="btn-ghost" acao={alternarEmpresa.bind(null, e.id)} confirmar={e.ativa ? `Desativar ${e.nome}? Os acessos dela param de funcionar.` : undefined}>{e.ativa ? "Desativar" : "Reativar"}</BotaoAcao>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
 
@@ -66,18 +86,18 @@ export default async function Admin() {
 
         <section className="space-y-4">
           <h2 className="titulo-secao">Acessos</h2>
-          <div className="divide-y divide-linha rounded-[10px] border border-borda bg-white">
+          <div className="divide-y divide-linha rounded-[20px] border border-borda bg-white">
             {usuarios.map((u) => (
               <div key={u.id} className="flex flex-wrap items-center gap-3 p-4">
                 <div className="min-w-48 flex-1">
-                  <div className="font-semibold">{u.nome}</div>
+                  <div className="font-medium">{u.nome}</div>
                   <div className="text-meta text-tinta2">{u.email} · {PAPEL[u.papel]} · {u.empresa ?? "todas as empresas"}{u.troca_senha && " · aguardando troca de senha"}</div>
                 </div>
                 {u.id !== eu.id && (
                   <>
                     <details className="relative">
                       <summary className="btn-ghost cursor-pointer list-none">Nova senha</summary>
-                      <div className="absolute right-0 z-10 mt-2 w-72 rounded-[10px] border border-borda bg-white p-3 shadow-[0_8px_24px_rgba(22,23,27,.12)]">
+                      <div className="absolute right-0 z-10 mt-2 w-72 rounded-[20px] border border-borda bg-white p-3 shadow-[0_8px_24px_rgba(22,23,27,.12)]">
                         <FormAcao action={resetarSenha} botao="Redefinir">
                           <input type="hidden" name="id" value={u.id} />
                           <Campo label="Senha provisória"><input className="input" name="senha" minLength={8} required /></Campo>
@@ -92,7 +112,7 @@ export default async function Admin() {
           </div>
           {empresas.length > 0 && (
             <div className="card">
-              <h3 className="mb-3 font-semibold">Novo acesso</h3>
+              <h3 className="mb-3 font-medium">Novo acesso</h3>
               <FormAcao action={criarAcesso} botao="Criar acesso" limpar>
                 <div className="grid gap-3 sm:grid-cols-5">
                   <Campo label="Empresa"><select className="input" name="empresa_id">{empresas.filter((e) => e.ativa).map((e) => <option key={e.id} value={e.id}>{e.nome}</option>)}</select></Campo>
@@ -107,5 +127,6 @@ export default async function Admin() {
         </section>
       </main>
     </div>
+    </ToastProvider>
   );
 }

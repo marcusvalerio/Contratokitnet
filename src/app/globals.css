@@ -74,3 +74,52 @@ body { background: var(--color-cal); color: var(--color-tinta); font: 400 15px/2
 }
 @media print { aside, nav, header, .print\:hidden { display: none !important; } body { background: #fff; } }
 
+
+/* ---------- Porta: componente central. Formato da marca (arco em cima), estado por forma + ícone + texto ---------- */
+.porta { position: relative; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 4 / 5; padding: 8px 8px 7px;
+  border-radius: 999px 999px 6px 6px / 46% 46% 6px 6px; border: 2px solid var(--color-tinta); background: #fff; color: var(--color-tinta);
+  transition: background-color 220ms var(--ease-placa), color 220ms var(--ease-placa), border-color 220ms var(--ease-placa); }
+.porta-num { font: 500 15px/1 var(--font-mono); text-align: center; margin-top: 18%; letter-spacing: -.02em; }
+.porta-sm .porta-num { font-size: 13px; }
+.porta-pe { display: flex; align-items: center; justify-content: center; gap: 3px; font: 500 11px/1.1 var(--font-sans); text-align: center; }
+.porta-sm .porta-pe > span { display: none; }
+.porta-macaneta { position: absolute; right: 18%; top: 56%; width: 7px; height: 7px; border-radius: 50%; background: var(--color-tinta); opacity: .25; }
+.porta-paga { background: var(--color-tinta); color: #fff; }
+.porta-paga .porta-macaneta { background: var(--color-coral); opacity: 1; animation: acende 180ms var(--ease-placa) both; }
+.porta-parcial { background: linear-gradient(to top, var(--color-tinta) 50%, #fff 50%); }
+.porta-parcial .porta-pe { color: #fff; } .porta-parcial .porta-macaneta { background: var(--color-coral); opacity: 1; }
+.porta-atrasada { border-style: dashed; border-color: var(--color-atraso-forte); background: var(--color-atraso-bg); color: var(--color-atraso); }
+.porta-atrasada .porta-macaneta { background: var(--color-atraso-forte); opacity: 1; }
+.porta-vence { background: #fff; }
+.porta-vaga { border-style: dashed; border-color: var(--color-tinta3); background: transparent; color: var(--color-tinta2); }
+.porta-vaga .porta-macaneta { display: none; }
+.porta-convite { border-style: dashed; border-color: var(--color-tinta); background: var(--color-aco-claro); }
+@keyframes acende { from { opacity: 0; transform: scale(.6); } }
+.portas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 1024px) { .portas { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 10px; } }
+a:has(> .porta) { border-radius: 999px 999px 6px 6px / 46% 46% 6px 6px; transition: transform 90ms var(--ease-placa); }
+a:has(> .porta):active { transform: scale(.97); }
+
+/* ---------- Folha de baixa (dialog nativo: Esc, foco preso, fundo travado) ---------- */
+.folha { margin: auto auto 0; width: 100%; max-width: 100%; border: 0; padding: 0; border-radius: 24px 24px 0 0; background: #fff; color: var(--color-tinta);
+  box-shadow: 0 -12px 40px -20px #0004; }
+.folha[open] { animation: folha-sobe 280ms var(--ease-placa) both; }
+.folha::backdrop { background: #11111366; animation: fundo 200ms var(--ease-placa) both; }
+@media (min-width: 640px) { .folha { margin: auto; max-width: 440px; border-radius: 24px; } .folha[open] { animation-name: folha-aparece; } }
+@keyframes folha-sobe { from { transform: translateY(100%); } }
+@keyframes folha-aparece { from { opacity: 0; transform: translateY(8px); } }
+@keyframes fundo { from { opacity: 0; } }
+
+/* ---------- Toast e saída da linha da fila ---------- */
+.toast { animation: toast 180ms var(--ease-placa) both; }
+@keyframes toast { from { opacity: 0; transform: translateY(8px); } }
+.linha-sai { animation: linha-sai 200ms var(--ease-sai) 120ms both; pointer-events: none; }
+@keyframes linha-sai { to { opacity: 0; transform: translateX(16px); } }
+.linha-pisca { animation: linha-pisca 600ms var(--ease-placa); }
+@keyframes linha-pisca { 30% { background: var(--color-pago-bg); } }
+.entra-vazio { animation: entra-vazio 240ms var(--ease-placa) both; }
+@keyframes entra-vazio { from { opacity: 0; transform: translateY(6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}

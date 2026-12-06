@@ -7,25 +7,29 @@ import { neon } from "@neondatabase/serverless";
  * as linhas. A empresa vem da sessão ou de escopo.run(id, fn) (cron, admin).
  */
 export const escopo = new AsyncLocalStorage<number | null>();
+/** Página pública de convite: enxerga só a linha do convite com este hash (política em migracao-004). */
+export const escopoConvite = new AsyncLocalStorage<string>();
 
-type Exec = (empresa: number | null, text: string, params: unknown[]) => Promise<unknown[]>;
+type Ctx = { e: number | null; c: string };
+type Exec = (ctx: Ctx, text: string, params: unknown[]) => Promise<unknown[]>;
 let exec: Exec | null = null;
 
 function client(): Exec {
   if (exec) return exec;
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL não configurada");
-  const setar = "select set_config('app.empresa', $1, true)";
+  const setar = "select set_config('app.empresa', $1, true), set_config('app.convite', $2, true)";
+  const args = (x: Ctx) => [x.e == null ? "" : String(x.e), x.c];
   if (/@(localhost|127\.0\.0\.1)[:/]/.test(url)) {
     // Desenvolvimento com Postgres local (driver TCP comum).
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { Pool } = require("pg");
     const pool = new Pool({ connectionString: url });
-    exec = async (e, t, p) => {
+    exec = async (x, t, p) => {
       const c = await pool.connect();
       try {
         await c.query("begin");
-        await c.query(setar, [e == null ? "" : String(e)]);
+        await c.query(setar, args(x));
         const r = await c.query(t, p);
         await c.query("commit");
         return r.rows;
@@ -33,8 +37,8 @@ function client(): Exec {
     };
   } else {
     const sql = neon(url);
-    exec = async (e, t, p) => {
-      const [, r] = await sql.transaction([sql.query(setar, [e == null ? "" : String(e)]), sql.query(t, p)]);
+    exec = async (x, t, p) => {
+      const [, r] = await sql.transaction([sql.query(setar, args(x)), sql.query(t, p)]);
       return r as unknown[];
     };
   }
@@ -42,6 +46,7 @@ function client(): Exec {
 }
 
 async function empresaAtual(): Promise<number | null> {
+  if (escopoConvite.getStore()) return escopo.getStore() ?? null;
   const s = escopo.getStore();
   if (s !== undefined) return s;
   try {
@@ -52,7 +57,7 @@ async function empresaAtual(): Promise<number | null> {
 
 /** Consulta parametrizada: q("select * from x where id = $1", [id]) */
 export async function q<T = Record<string, unknown>>(text: string, params: unknown[] = []): Promise<T[]> {
-  return (await client()(await empresaAtual(), text, params)) as T[];
+  return (await client()({ e: await empresaAtual(), c: escopoConvite.getStore() ?? "" }, text, params)) as T[];
 }
 
 export async function one<T = Record<string, unknown>>(text: string, params: unknown[] = []): Promise<T | null> {

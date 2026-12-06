@@ -2,7 +2,7 @@
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { one, q } from "@/lib/db";
+import { one, q, escopo } from "@/lib/db";
 import { criarSessao, sessao, COOKIE, type Sessao } from "@/lib/auth";
 
 type Linha = { id: number; nome: string; email: string; papel: Sessao["papel"]; empresa_id: number | null; empresa: string | null; troca_senha: boolean; senha_hash: string };
@@ -21,6 +21,7 @@ export async function entrar(_: unknown, fd: FormData) {
     if (!e?.ativa) return { erro: "Esta empresa está desativada. Fale com o administrador." };
   }
   await criarSessao(paraSessao(u));
+  if (u.empresa_id) await escopo.run(u.empresa_id, () => q("insert into eventos (usuario_id, tipo) values ($1,'acesso')", [u.id])).catch(() => {});
   if (u.troca_senha) redirect("/trocar-senha");
   if (u.papel === "super" && !u.empresa_id) redirect("/admin");
   const volta = String(fd.get("volta") || "/");
