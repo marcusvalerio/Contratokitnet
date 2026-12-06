@@ -55,7 +55,7 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
       where b.status='pendente' and b.vencimento < ${HOJE} order by b.vencimento`),
     q<{ kitnet: string; recebido: string; meses_ocupada: number }>(`select kt.nome kitnet,
         coalesce(sum(coalesce(b.valor_pago,b.valor)) filter (where b.status='pago' and b.pago_em >= ${HOJE} - 365),0) recebido,
-        count(distinct b.competencia) filter (where b.competencia >= ${HOJE} - 365 and b.status<>'cancelado')::int meses_ocupada
+        count(distinct b.competencia) filter (where b.competencia >= date_trunc('month', ${HOJE}) - interval '11 month' and b.status<>'cancelado')::int meses_ocupada
       from kitnets kt left join contratos c on c.kitnet_id=kt.id left join cobrancas b on b.contrato_id=c.id
       where kt.ativa group by kt.nome order by recebido desc`),
     q<{ tipo: string; inquilino: string; kitnet: string; data: string; motivo: string | null }>(`
