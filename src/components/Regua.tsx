@@ -4,7 +4,7 @@ export function Regua({ tracos, total = 0, vazio = "#E4E1DA" }: { tracos: Traco[
   const lista: Traco[] = [...tracos, ...Array.from({ length: Math.max(0, total - tracos.length) }, () => ({ cor: vazio }))];
   return (
     <div className="regua" role="img" aria-label={tracos.map((t) => t.titulo).filter(Boolean).join(", ") || undefined}>
-      {lista.map((t, i) => <i key={i} style={{ background: t.cor, animationDelay: `${i * 18}ms` }} title={t.titulo} />)}
+      {lista.map((t, i) => <i key={i} style={{ background: t.cor, animationDelay: `${300 + i * 40}ms` }} title={t.titulo} />)}
     </div>
   );
 }

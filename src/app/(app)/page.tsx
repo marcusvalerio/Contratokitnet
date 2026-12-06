@@ -5,7 +5,9 @@ import { exigirUsuario, podeEditar } from "@/lib/auth";
 import { gerarCobrancas, getConfig, SELECT_COBRANCA, type CobrancaView } from "@/lib/dados";
 import { resumoMes, receitaMensal } from "@/lib/metricas";
 import { brl, dataBR } from "@/lib/format";
-import { Kpi, FaixaKpi } from "@/components/Kpi";
+import { Kpi } from "@/components/Kpi";
+import { Regua } from "@/components/Regua";
+import { Contador, Holofote } from "@/components/Movimento";
 import { CartaoCobranca } from "@/components/Cobranca";
 import { GraficoReceita } from "@/components/Graficos";
 import { AtivarNotificacoes } from "@/components/AtivarNotificacoes";
@@ -56,29 +58,33 @@ export default async function Painel() {
       </div>
       <AtivarNotificacoes variante="banner" />
 
-      <FaixaKpi>
-        <Kpi titulo="Recebido no mês" valor={brl(r.recebido)} tracos={tracoCob}
-          chip={<span className="badge bg-coral-claro text-coral-escuro">{pct}%</span>}
-          detalhe={<>{r.pagos_mes} de {r.total_mes} pagos · previsto {brl(r.previsto)}</>} />
-        <Kpi titulo="A receber" valor={brl(r.a_receber)} tracos={tracoCob.filter((t) => t.cor !== COR.pago)}
+      <div className="grid gap-3 xl:grid-cols-4">
+        <Holofote className="sobe rounded-[24px] bg-tinta p-6 text-cal xl:col-span-2 xl:row-span-1">
+          <div className="flex items-center justify-between">
+            <span className="rotulo !text-cal/55">Recebido em {mesNome.split(" ")[0]}</span>
+            <span className="badge bg-coral font-semibold text-tinta">{pct}% do previsto</span>
+          </div>
+          <div className="kpi-valor mt-5 text-[54px] font-light leading-none tracking-[-.055em] sm:text-[76px]"><Contador valor={r.recebido} moeda /></div>
+          <div className="mt-6"><Regua tracos={tracoCob} vazio="#ffffff1a" /></div>
+          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-meta text-cal/65">
+            <span><b className="font-medium text-cal">{r.pagos_mes}</b> de {r.total_mes} pagos</span>
+            <span>previsto <b className="font-medium text-cal">{brl(r.previsto)}</b></span>
+            <span>12 meses <b className="font-medium text-cal">{brl(recebidoAno)}</b></span>
+          </div>
+        </Holofote>
+        <Kpi i={1} titulo="A receber" valor={r.a_receber} moeda tracos={tracoCob.filter((t) => t.cor !== COR.pago)}
           detalhe={<>{r.total_mes - r.pagos_mes} cobrança(s) em aberto</>} />
-        <Kpi titulo="Em atraso" valor={brl(r.em_atraso)} tom={r.em_atraso > 0 ? "ruim" : "neutro"}
-          chip={r.inadimplentes ? <span className="badge bg-atraso-bg text-atraso"><AlertTriangle size={13} strokeWidth={2.4} />{r.inadimplentes}</span> : <span className="badge bg-pago-bg text-pago"><Check size={13} strokeWidth={3} />Zero</span>}
+        <Kpi i={2} titulo="Em atraso" valor={r.em_atraso} moeda tom={r.em_atraso > 0 ? "ruim" : "neutro"}
+          chip={r.inadimplentes ? <span className="badge pulso bg-atraso-bg text-atraso"><AlertTriangle size={13} strokeWidth={2.4} />{r.inadimplentes}</span> : <span className="badge bg-pago-bg text-pago"><Check size={13} strokeWidth={3} />Zero</span>}
           tracos={tracoCob.filter((t) => t.cor === COR.atraso)} total={Math.max(r.total_mes, 1)}
           detalhe={r.inadimplentes ? `${r.inadimplentes} inquilino(s) devendo` : "Ninguém devendo"} />
-        <Kpi titulo="Ocupação" valor={`${ocup}%`} tracos={kits.map((k) => ({ cor: k.ocupada ? COR.ocupada : "#dcd9d2", titulo: `${k.nome}: ${k.ocupada ? "ocupada" : "livre"}` }))}
-          detalhe={`${r.ocupadas} de ${r.kitnets} kitnets ocupadas`} />
-      </FaixaKpi>
+      </div>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
-        <section className="card">
+        <section className="card sobe" style={{ ["--i" as string]: 3 }}>
           <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="titulo-secao">Receita · 12 meses</h2>
-              <div className="mt-2 flex gap-6">
-                <div><div className="rotulo">Recebido</div><div className="text-[22px] font-medium tracking-[-.04em] tabular-nums">{brl(recebidoAno)}</div></div>
-                <div><div className="rotulo">Este mês</div><div className="text-[22px] font-medium tracking-[-.04em] tabular-nums">{pct}%</div></div>
-              </div>
             </div>
             <div className="flex gap-4 text-meta text-tinta2">
               <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full bg-coral" />Recebido</span>
@@ -88,7 +94,10 @@ export default async function Painel() {
           <GraficoReceita dados={receita} />
         </section>
 
-        <section className="card flex flex-col">
+        <div className="grid gap-5">
+        <Kpi i={4} titulo="Ocupação" valor={ocup} sufixo="%" tracos={kits.map((k) => ({ cor: k.ocupada ? COR.ocupada : "#DCD9D2", titulo: `${k.nome}: ${k.ocupada ? "ocupada" : "livre"}` }))}
+          detalhe={`${r.ocupadas} de ${r.kitnets} kitnets ocupadas`} />
+        <section className="card sobe ergue flex flex-col" style={{ ["--i" as string]: 5 }}>
           <div className="mb-2 flex items-center justify-between">
             <h2 className="titulo-secao">Contrato completando prazo</h2>
             <span className="contagem">{prazos.length}</span>
@@ -102,9 +111,10 @@ export default async function Painel() {
               </Link>
             ))}
         </section>
+        </div>
       </div>
 
-      <section className="card">
+      <section className="card sobe" style={{ ["--i" as string]: 6 }}>
         <div className="mb-1 flex items-center justify-between">
           <h2 className="titulo-secao">O que fazer agora</h2>
           <Link href="/cobrancas" className="flex items-center gap-1 text-[14px] font-medium underline decoration-coral decoration-2 underline-offset-4">Todas as cobranças <ArrowUpRight size={15} /></Link>
