@@ -26,7 +26,7 @@ export function AtivarNotificacoes({ variante = "linha" }: { variante?: "banner"
     if (estado !== "inativo") return null;
     return (
       <div className="flex flex-wrap items-center gap-3 rounded-[10px] border border-borda bg-white p-4">
-        <Bell size={20} className="text-azul" />
+        <Bell size={20} className="text-tinta underline decoration-coral decoration-2 underline-offset-4" />
         <p className="min-w-48 flex-1">Receba um aviso às 9h quando um aluguel estiver para vencer.</p>
         <button className="btn-primary" onClick={ativar}>Ativar avisos</button>
       </div>

@@ -23,7 +23,7 @@ export default async function Kitnets() {
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {lista.map((k) => (
-          <div key={k.id} className={`card border-l-4 ${k.contrato_id ? "border-azul" : "border-coral"}`}>
+          <div key={k.id} className={`card border-l-4 ${k.contrato_id ? "border-tinta" : "border-coral"}`}>
             <div className="flex items-start justify-between">
               <div>
                 <div className="mono text-[20px]">{k.nome}</div>
@@ -41,7 +41,7 @@ export default async function Kitnets() {
             {podeEditar(u) && (
               <div className="mt-3 flex flex-wrap items-center gap-4">
                 <FormKitnet k={k} />
-                {!k.contrato_id && <Link href="/contratos/novo" className="text-sm font-semibold text-azul">Alugar</Link>}
+                {!k.contrato_id && <Link href="/contratos/novo" className="text-sm font-semibold text-tinta underline decoration-coral decoration-2 underline-offset-4">Alugar</Link>}
                 {!k.contrato_id && <BotaoAcao className="text-sm font-semibold text-atraso" acao={excluirKitnet.bind(null, k.id)} confirmar={`Remover ${k.nome}?`}>Remover</BotaoAcao>}
               </div>
             )}

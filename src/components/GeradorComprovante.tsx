@@ -51,7 +51,7 @@ export function GeradorComprovante({ inquilinos, base, hoje, mesAtual }: { inqui
           <div className="grid gap-2 sm:grid-cols-2" role="radiogroup">
             {TIPOS.map((x) => (
               <button key={x.id} type="button" role="radio" aria-checked={x.id === tipo} onClick={() => setTipo(x.id)}
-                className={`rounded-[8px] border p-3 text-left transition-colors ${x.id === tipo ? "border-2 border-azul bg-azul-claro" : "border-borda bg-white hover:bg-raso"}`}>
+                className={`rounded-[8px] border p-3 text-left transition-colors ${x.id === tipo ? "border-2 border-tinta bg-aco-claro" : "border-borda bg-white hover:bg-raso"}`}>
                 <div className="font-semibold">{x.nome}</div>
                 <div className="text-meta text-tinta2">{x.resumo}</div>
               </button>
@@ -76,7 +76,7 @@ export function GeradorComprovante({ inquilinos, base, hoje, mesAtual }: { inqui
             <Campo label="Data do documento"><input className="input" type="date" value={f.data} onChange={set("data")} /></Campo>
           </div>
           <Campo label={tipo === "devolucao" ? "Motivo dos descontos" : "Observação (opcional)"}><input className="input" value={f.obs} onChange={set("obs")} /></Campo>
-          {!["devolucao", "chaves"].includes(tipo) && <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="h-5 w-5 accent-azul" checked={f.assina} onChange={set("assina")} /> Incluir linha de assinatura do inquilino</label>}
+          {!["devolucao", "chaves"].includes(tipo) && <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="h-5 w-5 accent-tinta" checked={f.assina} onChange={set("assina")} /> Incluir linha de assinatura do inquilino</label>}
         </section>
       </div>
       <section className="space-y-3 lg:sticky lg:top-6 lg:self-start">

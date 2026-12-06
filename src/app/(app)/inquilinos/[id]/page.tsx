@@ -33,7 +33,7 @@ export default async function Detalhe({ params, searchParams }: { params: Promis
   return (
     <div className="space-y-5">
       {novo && !ativo && admin && (
-        <div className="card flex flex-wrap items-center justify-between gap-3 bg-azul-claro border-azul">
+        <div className="card flex flex-wrap items-center justify-between gap-3 bg-aco-claro border-tinta">
           <span>Inquilino cadastrado! Próximo passo: criar o contrato.</span>
           <Link href={`/contratos/novo?inquilino=${id}`} className="btn-primary">Criar contrato</Link>
         </div>

@@ -5,7 +5,7 @@ import { salvarKitnet } from "@/app/(app)/actions";
 
 export function FormKitnet({ k }: { k?: { id: number; nome: string; descricao: string | null; valor_sugerido: string | null } }) {
   const [aberto, setAberto] = useState(false);
-  if (!aberto) return <button className={k ? "text-sm font-semibold text-azul" : "btn-primary"} onClick={() => setAberto(true)}>{k ? "Editar" : "+ Nova kitnet"}</button>;
+  if (!aberto) return <button className={k ? "text-sm font-semibold text-tinta underline decoration-coral decoration-2 underline-offset-4" : "btn-primary"} onClick={() => setAberto(true)}>{k ? "Editar" : "+ Nova kitnet"}</button>;
   return (
     <div className={k ? "mt-3 w-full" : "card"}>
       <FormAcao action={salvarKitnet} limpar={!k} aoConcluir={() => setAberto(false)}>

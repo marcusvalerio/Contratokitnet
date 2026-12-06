@@ -1,51 +1,49 @@
 @import "tailwindcss";
 
-/* GeraKitnet · sistema "Quitado"
-   Grafite e concreto carregam o produto. Laranja sinal só marca dinheiro que entrou.
-   Aço segura o que ainda está a caminho. Status em pares pastel
-   (fundo 100 + tinta 900), sempre com ícone. Tipo: Geist + Geist Mono. */
+/* GeraKitnet · paleta Obra. Decisões no documento de estratégia (banca 1 e 2). */
 @theme {
-  --color-cal: #ebe9e4;          /* Papel: chão de toda tela */
-  --color-raso: #f4f3f0;
-  --color-tinta: #111113;        /* Grafite */
-  --color-tinta2: #55555c;
-  --color-tinta3: #8b8b93;
-  --color-azul: #111113;         /* links em grafite sublinhado */
-  --color-azul-escuro: #111113;
-  --color-azul-claro: #e3e7ed;   /* Aço claro */
-  --color-nevoa: #a3acb9;
-  --color-coral: #ff4f00;
-  --color-coral-escuro: #7a2400;
-  --color-coral-claro: #ffe0cf;
-  --color-atraso: #8a1020;
-  --color-atraso-forte: #e0241b;
-  --color-atraso-bg: #fde1e1;
-  --color-pago: #0e5a2f;
-  --color-pago-forte: #1a9058;
-  --color-pago-bg: #d3f5e2;
-  --color-alerta: #7a2e05;
-  --color-alerta-bg: #f7e7bd;
-  --color-info: #2b3f80;
-  --color-info-bg: #cff3fb;
-  --color-whats: #25d366;
-  --color-whats-tinta: #0b2e17;
+  /* Superfícies e texto (paleta Obra). Contraste AA conferido sobre concreto, concreto-2 e branco. */
+  --color-cal: #ebe9e4;          /* concreto: chão de toda tela */
+  --color-raso: #f4f3f0;         /* concreto-2 */
+  --color-tinta: #111113;        /* grafite */
+  --color-tinta2: #55555c;       /* 6,1:1 no concreto */
+  --color-tinta3: #636369;       /* 4,9:1 no concreto; menor texto permitido */
+  --color-aco: #a3acb9;          /* a vencer, a caminho (só preenchimento) */
+  --color-aco-claro: #e3e7ed;
   --color-borda: #dcd9d2;
   --color-linha: #e4e2dc;
-  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, monospace;
+  /* Pago: laranja sinal. Só dinheiro que entrou e o botão Recebi. */
+  --color-coral: #ff4f00;        /* preenchimento; texto sobre ele é sempre grafite (5,7:1) */
+  --color-pago: #7a2400;         /* texto de pago em fundo claro (8,1:1) */
+  --color-pago-bg: #ffe0cf;
+  /* Atraso: vermelho-tijolo, sempre com tracejado ou ícone */
+  --color-atraso-forte: #b4231a;
+  --color-atraso: #7e1810;       /* 8,1:1 no fundo */
+  --color-atraso-bg: #f6deda;
+  /* Neutros de aviso: aço, nada de âmbar ou ciano */
+  --color-alerta: #111113;
+  --color-alerta-bg: #e3e7ed;
+  --color-info: #111113;
+  --color-info-bg: #e3e7ed;
+  --color-whats: #25d366;
+  --color-whats-tinta: #0b2e17;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --text-meta: 13px;
   --text-meta--line-height: 18px;
-  --ease-placa: cubic-bezier(.2, .8, .2, 1);
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 20px;
+  --ease-placa: cubic-bezier(.2, 0, 0, 1);   /* entradas e respostas */
+  --ease-sai: cubic-bezier(.4, 0, 1, 1);     /* saídas */
 }
 
 html { -webkit-text-size-adjust: 100%; }
 body { background: var(--color-cal); color: var(--color-tinta); font: 400 15px/22px var(--font-sans); letter-spacing: -.005em; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; }
 .tabular, td, .kpi-valor { font-variant-numeric: tabular-nums; }
-:focus-visible { outline: 2px solid var(--color-coral); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; box-shadow: 0 0 0 6px #ff4f0040; }
 
 @utility titulo-tela { font-size: 34px; line-height: 38px; font-weight: 500; letter-spacing: -.035em; }
 @utility titulo-secao { font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -.015em; }
-@utility rotulo { font-family: var(--font-mono); font-size: 11px; line-height: 16px; letter-spacing: .06em; text-transform: uppercase; color: var(--color-tinta3); }
+@utility rotulo { font-family: var(--font-mono); font-size: 12px; line-height: 16px; letter-spacing: .06em; text-transform: uppercase; color: var(--color-tinta3); }
 @utility mono { font-family: var(--font-mono); font-weight: 500; letter-spacing: -.01em; }
 @utility contagem { font-family: var(--font-mono); font-weight: 500; font-size: 12px; line-height: 18px; padding: 0 7px; border-radius: 999px; color: var(--color-tinta2); background: var(--color-linha); }
 @utility card { background: #fff; border: 1px solid var(--color-borda); border-radius: 20px; padding: 20px; box-shadow: 0 1px 0 #0000000a; }
@@ -57,15 +55,14 @@ body { background: var(--color-cal); color: var(--color-tinta); font: 400 15px/2
 @utility btn-whats { @apply btn bg-whats text-whats-tinta hover:brightness-95; }
 @utility input { width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid var(--color-borda); background: #fff; padding: 10px 14px; font-size: 16px; outline: none; transition: box-shadow 150ms, border-color 150ms; &:focus { border-color: var(--color-tinta); box-shadow: 0 0 0 4px #11111314; } }
 @utility label { display: block; margin-bottom: 6px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--color-tinta2); }
-@utility h1 { @apply titulo-tela; }
 @utility badge { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 2px 10px 2px 8px; font-size: 13px; line-height: 20px; font-weight: 500; }
-@utility tabela { width: 100%; font-size: 15px; & th { @apply border-b border-linha px-3 py-2.5 text-left; font: 500 11px/16px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--color-tinta3); } & td { @apply border-b border-linha px-3 py-3; } }
-@utility filtro { display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px; border-radius: 10px; font-weight: 500; font-size: 14px; color: var(--color-tinta2); white-space: nowrap; transition: background-color 150ms, color 150ms; &:hover { color: var(--color-tinta); } &[aria-current="true"] { background: #fff; color: var(--color-tinta); box-shadow: 0 1px 2px #0000001a, 0 0 0 1px var(--color-borda); } }
+@utility tabela { width: 100%; font-size: 15px; & th { @apply border-b border-linha px-3 py-2.5 text-left; font: 500 12px/16px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--color-tinta3); } & td { @apply border-b border-linha px-3 py-3; } }
+@utility filtro { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px; font-weight: 500; font-size: 14px; color: var(--color-tinta2); white-space: nowrap; transition: background-color 150ms, color 150ms; &:hover { color: var(--color-tinta); } &[aria-current="true"] { background: #fff; color: var(--color-tinta); box-shadow: 0 1px 2px #0000001a, 0 0 0 1px var(--color-borda); } }
 
 /* Régua de traços: a assinatura do sistema. Um traço por cobrança/kitnet. */
 .regua { display: flex; gap: 3px; height: 28px; align-items: stretch; }
-.regua > i { flex: 1; min-width: 2px; max-width: 10px; border-radius: 3px; transform-origin: bottom; animation: traco 520ms var(--ease-placa) both; }
-@keyframes traco { from { transform: scaleY(.15); opacity: 0; } }
+ .regua > i { flex: 1; min-width: 2px; max-width: 10px; border-radius: 3px; transform-origin: bottom; animation: traco 220ms var(--ease-placa) both; }
+@keyframes traco { from { transform: scaleY(.3); opacity: 0; } }
 
 @keyframes entra { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @keyframes chip { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
@@ -77,56 +74,3 @@ body { background: var(--color-cal); color: var(--color-tinta); font: 400 15px/2
 }
 @media print { aside, nav, header, .print\:hidden { display: none !important; } body { background: #fff; } }
 
-/* ---------- Abertura ---------- */
-.ab { position: fixed; inset: 0; z-index: 100; background: #ebe9e4; display: grid; place-items: center; overflow: hidden; cursor: pointer;
-  animation: ab-some 1ms linear 2800ms both; }
-.ab-pula { animation: ab-fade 380ms cubic-bezier(.2,.8,.2,1) both; }
-.ab-palco { display: grid; justify-items: center; gap: 22px; animation: ab-sobe 560ms cubic-bezier(.7,0,.84,0) 2180ms both; }
-.ab-tremor { animation: ab-tremor 340ms linear 330ms both; }
-.ab-placa { display: block; transform-origin: 50% 0; filter: drop-shadow(0 24px 30px #0004);
-  animation: ab-cai 420ms cubic-bezier(.55,0,.9,.35) both, ab-balanca 900ms cubic-bezier(.3,1.6,.5,1) 420ms both; }
-.ab-traco { stroke-dasharray: 1 2; stroke-dashoffset: 1.02; animation: ab-pinta 380ms cubic-bezier(.65,0,.35,1) both; visibility: hidden; }
-@keyframes ab-pinta { 0% { visibility: visible; } to { stroke-dashoffset: 0; visibility: visible; } }
-.ab-porta { opacity: 0; animation: ab-enche 300ms ease-out 900ms both; }
-@keyframes ab-enche { to { opacity: 1; } }
-.ab-prego { transform-box: fill-box; transform-origin: center; animation: ab-crava 360ms cubic-bezier(.2,1.8,.4,1) 1150ms both; }
-.ab-onda { transform-box: fill-box; transform-origin: center; animation: ab-onda 600ms cubic-bezier(.2,.8,.2,1) 1200ms both; }
-.ab-nome { color: #111113; font-size: clamp(38px, 10vw, 64px); line-height: 1; letter-spacing: -.045em; display: flex; }
-.ab-letra { display: inline-block; animation: ab-letra 520ms cubic-bezier(.2,1.4,.4,1) both; }
-.ab-linha { height: 3px; width: 160px; background: #FF6A3D; transform-origin: left; animation: ab-risca 500ms cubic-bezier(.65,0,.35,1) 1750ms both; }
-.ab-cortina { position: absolute; inset: 0; transform: translateY(100%); }
-.ab-coral { background: #FF6A3D; animation: ab-cortina 820ms cubic-bezier(.76,0,.24,1) 2000ms both; }
-.ab-azul { background: #111113; animation: ab-cortina 820ms cubic-bezier(.76,0,.24,1) 2100ms both; }
-
-@keyframes ab-cai { from { transform: translateY(-120vh) rotate(-14deg) scale(1.25); } to { transform: translateY(0) rotate(-6deg) scale(1); } }
-@keyframes ab-balanca { from { transform: rotate(-6deg); } to { transform: rotate(0); } }
-@keyframes ab-tremor { 0%,100% { transform: none; } 15% { transform: translate(-7px,5px); } 35% { transform: translate(6px,-4px); } 55% { transform: translate(-4px,3px); } 75% { transform: translate(2px,-1px); } }
-@keyframes ab-crava { from { transform: scale(3.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-@keyframes ab-onda { 0% { transform: scale(1); opacity: 0; } 1% { opacity: 1; } to { transform: scale(4.5); opacity: 0; } }
-@keyframes ab-letra { from { transform: translateY(80%) skewX(-12deg); opacity: 0; filter: blur(6px); } to { transform: none; opacity: 1; filter: none; } }
-@keyframes ab-risca { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes ab-sobe { to { transform: translateY(-40px) scale(.92); opacity: 0; } }
-@keyframes ab-cortina { 0% { transform: translateY(100%); } 50% { transform: translateY(0); } 100% { transform: translateY(-100%); } }
-@keyframes ab-some { to { opacity: 0; visibility: hidden; } }
-@keyframes ab-fade { to { opacity: 0; } }
-[data-sem-abertura] .ab { display: none; }
-@media print { .ab { display: none; } }
-
-/* ---------- Profundidade e movimento ---------- */
-body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .35; mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-body > * { position: relative; z-index: 1; }
-.sobe { animation: sobe 700ms cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--i, 0) * 70ms); }
-@keyframes sobe { from { opacity: 0; transform: translateY(18px) scale(.985); } }
-.ergue { transition: transform 300ms cubic-bezier(.16,1,.3,1), box-shadow 300ms; }
-@media (hover: hover) { .ergue:hover { transform: translateY(-3px); box-shadow: 0 1px 0 #0000000a, 0 22px 40px -22px #0000004d; } }
-.regua > i { animation: traco 700ms cubic-bezier(.34,1.56,.64,1) both; }
-.holofote { position: relative; overflow: hidden; isolation: isolate; --x: 85%; --y: 0%; }
-.holofote::before { content: ""; position: absolute; inset: -1px; z-index: -1; pointer-events: none; transition: background 120ms;
-  background: radial-gradient(520px circle at var(--x) var(--y), #ff4f0055, transparent 60%), radial-gradient(900px circle at 110% 130%, #ff4f0030, transparent 55%); }
-.holofote::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
-  background-image: linear-gradient(#ffffff0d 1px, transparent 1px), linear-gradient(90deg, #ffffff0d 1px, transparent 1px); background-size: 28px 28px;
-  mask-image: radial-gradient(ellipse at 70% 0%, #000 10%, transparent 70%); }
-.pulso { position: relative; } .pulso::after { content: ""; position: absolute; inset: -4px; border-radius: inherit; border: 2px solid currentColor; opacity: 0; animation: pulso 2.2s cubic-bezier(.2,.8,.2,1) infinite; }
-@keyframes pulso { 0% { opacity: .6; transform: scale(.9); } 100% { opacity: 0; transform: scale(1.6); } }
-@media (prefers-reduced-motion: reduce) { .sobe, .regua > i, .pulso::after { animation: none !important; } .ergue:hover { transform: none; } }

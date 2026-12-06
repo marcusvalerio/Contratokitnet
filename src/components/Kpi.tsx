@@ -1,5 +1,5 @@
 import { Regua, type Traco } from "./Regua";
-import { Contador } from "./Movimento";
+import { brl } from "@/lib/format";
 
 export function FaixaKpi({ children }: { children: React.ReactNode }) {
   return <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{children}</div>;
@@ -10,9 +10,9 @@ export function Kpi({ titulo, valor, moeda, sufixo, detalhe, tom = "neutro", tra
   tracos?: Traco[]; total?: number; chip?: React.ReactNode; i?: number;
 }) {
   return (
-    <div className="card sobe ergue flex flex-col gap-4 !p-5" style={{ ["--i" as string]: i }}>
+    <div className="card flex flex-col gap-4 !p-5">
       <div className="flex items-center justify-between gap-2"><div className="text-[14px] text-tinta2">{titulo}</div>{chip}</div>
-      <div className={`kpi-valor text-[38px] font-medium leading-none tracking-[-.045em] ${tom === "ruim" ? "text-atraso" : "text-tinta"}`}>{typeof valor === "number" ? <Contador valor={valor} moeda={moeda} sufixo={sufixo} /> : valor}</div>
+      <div className={`kpi-valor text-[38px] font-medium leading-none tracking-[-.045em] ${tom === "ruim" ? "text-atraso" : "text-tinta"}`}>{typeof valor === "number" ? (moeda ? brl(valor) : `${valor}${sufixo ?? ""}`) : valor}</div>
       {tracos && <Regua tracos={tracos} total={total} />}
       {detalhe && <div className="-mt-1 text-meta text-tinta2">{detalhe}</div>}
     </div>

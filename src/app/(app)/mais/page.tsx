@@ -12,7 +12,7 @@ export default async function Mais() {
       <div className="divide-y divide-linha rounded-[10px] border border-borda bg-white">
         {ITENS.slice(4).map(({ href, label, Icon }) => (
           <Link key={href} href={href} className="flex min-h-14 items-center gap-3 px-4 font-semibold">
-            <Icon size={20} className="text-azul" /> <span className="flex-1">{label}</span> <ChevronRight size={18} className="text-tinta2" />
+            <Icon size={20} className="text-tinta underline decoration-coral decoration-2 underline-offset-4" /> <span className="flex-1">{label}</span> <ChevronRight size={18} className="text-tinta2" />
           </Link>
         ))}
         {u.papel === "super" && <Link href="/admin" className="flex min-h-14 items-center gap-3 px-4 font-semibold"><span className="flex-1">Trocar de empresa</span><ChevronRight size={18} className="text-tinta2" /></Link>}

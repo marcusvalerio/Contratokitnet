@@ -39,7 +39,7 @@ export default async function Inquilinos({ searchParams }: { searchParams: Promi
         {lista.length === 0 && <p className="p-8 text-center text-tinta2">Nenhum inquilino encontrado.</p>}
         {lista.map((i) => (
           <Link key={i.id} href={`/inquilinos/${i.id}`} className="flex items-center gap-3 border-b border-linha px-4 py-3 last:border-0 hover:bg-raso/50">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[8px] bg-azul-claro mono text-azul">{i.nome[0]}</div>
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[8px] bg-aco-claro mono text-tinta underline decoration-coral decoration-2 underline-offset-4">{i.nome[0]}</div>
             <div className="min-w-0 flex-1">
               <div className="truncate font-semibold">{i.nome}</div>
               <div className="text-sm text-tinta2">{i.kitnet ?? "Sem contrato ativo"} · {i.telefone}</div>

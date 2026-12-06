@@ -54,7 +54,7 @@ export function FormContrato({ inquilinos, kitnets, inquilinoId, hoje, cidade }:
       </section>
       <section className="card space-y-3">
         <label className="flex items-center gap-3 text-sm font-medium">
-          <input type="checkbox" className="h-5 w-5 accent-azul" checked={antigo} onChange={(e) => setAntigo(e.target.checked)} />
+          <input type="checkbox" className="h-5 w-5 accent-tinta" checked={antigo} onChange={(e) => setAntigo(e.target.checked)} />
           É um contrato antigo (o inquilino já mora lá)
         </label>
         {antigo && (

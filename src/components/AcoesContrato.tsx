@@ -50,7 +50,7 @@ export function AcoesContrato({ id, dados, admin, autentique, temEmail }: {
         {autentique.status && <button className="btn-ghost" disabled={ocupado} onClick={atualizar}><RefreshCw size={16} /> Atualizar assinatura</button>}
       </div>
       {!autentique.ativo && admin && <p className="text-xs text-tinta2">Assinatura digital: configure o token da Autentique para enviar direto daqui.</p>}
-      {autentique.link && autentique.status !== "assinado" && <p className="text-sm">Link de assinatura: <a className="text-azul underline" href={autentique.link} target="_blank">{autentique.link}</a></p>}
+      {autentique.link && autentique.status !== "assinado" && <p className="text-sm">Link de assinatura: <a className="text-tinta underline decoration-coral decoration-2 underline-offset-4 underline" href={autentique.link} target="_blank">{autentique.link}</a></p>}
       {msg && <p className="text-sm">{msg}</p>}
     </div>
   );

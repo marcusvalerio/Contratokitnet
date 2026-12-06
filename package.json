@@ -12,6 +12,7 @@
     "@neondatabase/serverless": "^1.2.2",
     "@types/pg": "^8.23.1",
     "bcryptjs": "^3.0.3",
+    "geist": "^1.9.2",
     "jose": "^6.3.0",
     "jspdf": "^4.2.1",
     "lucide-react": "^1.88.0",

@@ -14,7 +14,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
       <div className="card w-full max-w-sm space-y-6 p-6">
         <Logo tamanho={48} />
         {n === 0 ? (
-          <p className="text-sm">Primeiro acesso? <Link className="font-semibold text-azul underline" href="/setup">Criar o administrador geral</Link></p>
+          <p className="text-sm">Primeiro acesso? <Link className="font-semibold text-tinta underline decoration-coral decoration-2 underline-offset-4 underline" href="/setup">Criar o administrador geral</Link></p>
         ) : (
           <FormAuth action={entrar} botao="Entrar" extra={{ volta: volta ?? "/" }} campos={[
             { name: "email", label: "E-mail", type: "email", autoComplete: "email" },

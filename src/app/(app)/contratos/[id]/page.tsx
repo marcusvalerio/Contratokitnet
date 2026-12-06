@@ -38,9 +38,9 @@ export default async function Contrato({ params, searchParams }: { params: Promi
 
   return (
     <div className="space-y-5">
-      {novo && <div className="card bg-azul-claro border-azul">Contrato criado! Baixe o PDF ou envie para assinatura digital.</div>}
+      {novo && <div className="card bg-aco-claro border-tinta">Contrato criado! Baixe o PDF ou envie para assinatura digital.</div>}
       <div>
-        <Link href={`/inquilinos/${c.inquilino_id}`} className="text-sm text-azul">← {c.nome}</Link>
+        <Link href={`/inquilinos/${c.inquilino_id}`} className="text-sm text-tinta underline decoration-coral decoration-2 underline-offset-4">← {c.nome}</Link>
         <h1 className="titulo-tela">{c.kitnet} · {c.nome}</h1>
         <p className="text-tinta2">
           <span className={`badge mr-2 ${c.status === "ativo" ? "bg-pago-bg text-pago" : "bg-raso"}`}>{c.status}</span>
