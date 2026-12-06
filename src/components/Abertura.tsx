@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
+import { PORTA } from "./Logo";
 
 /**
- * Abertura: a placa cai e bate na parede, o esmalte é pintado,
- * o prego coral é cravado, o nome se estica e duas cortinas sobem.
+ * Abertura: o bloco cai e bate, a porta é desenhada e preenchida,
+ * a maçaneta coral é cravada, o nome se estica e duas cortinas sobem.
  * Toca uma vez por sessão do navegador; um toque pula. Sem movimento
  * para quem pediu menos movimento no sistema.
  */
@@ -43,18 +44,17 @@ export function Abertura() {
     >
       <div className="ab-palco">
         <div className="ab-tremor">
-          <svg className="ab-placa" viewBox="0 0 96 72" width="168" height="126">
-            <rect width="96" height="72" rx="10" fill="#2340C8" />
-            <rect className="ab-traco" pathLength={1} x="8" y="8" width="80" height="56" rx="6" fill="none" stroke="#fff" strokeWidth="4" style={{ animationDelay: "480ms" }} />
-            <path className="ab-traco" pathLength={1} d="M62 27.5 A17 17 0 1 0 62 44.5" fill="none" stroke="#fff" strokeWidth="9" style={{ animationDelay: "720ms" }} />
-            <path className="ab-traco" pathLength={1} d="M48 36 H62 V44.5" fill="none" stroke="#fff" strokeWidth="9" strokeLinejoin="miter" style={{ animationDelay: "980ms" }} />
-            <circle className="ab-onda" cx="79" cy="17" r="7" fill="none" stroke="#FF6A3D" strokeWidth="2" />
-            <circle className="ab-prego" cx="79" cy="17" r="7" fill="#FF6A3D" />
+          <svg className="ab-placa" viewBox="0 0 64 64" width="132" height="132">
+            <rect width="64" height="64" rx="16" fill="#1B1B1F" />
+            <path className="ab-traco" pathLength={1} d={PORTA} fill="none" stroke="#F2F0EC" strokeWidth="2.5" style={{ animationDelay: "480ms" }} />
+            <path className="ab-porta" d={PORTA} fill="#F2F0EC" />
+            <circle className="ab-onda" cx="38.5" cy="42" r="3.4" fill="none" stroke="#FD754D" strokeWidth="1.2" />
+            <circle className="ab-prego" cx="38.5" cy="42" r="3.4" fill="#FD754D" />
           </svg>
         </div>
         <div className="ab-nome">
-          {letras("Gera", 1250, 800)}
-          {letras("Kitnet", 1430, 400)}
+          {letras("Gera", 1250, 600)}
+          {letras("Kitnet", 1430, 300)}
         </div>
         <div className="ab-linha" />
       </div>

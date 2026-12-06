@@ -1,22 +1,29 @@
-/** Faixa de KPIs: uma placa só, dividida por filetes (sem card por número). */
+import { Regua, type Traco } from "./Regua";
+
 export function FaixaKpi({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-2 overflow-hidden rounded-[10px] border border-borda bg-white lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none [&>*]:border-linha max-lg:[&>*:nth-child(odd)]:border-r max-lg:[&>*:nth-child(n+3)]:border-t lg:[&>*+*]:border-l">{children}</div>;
+  return <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{children}</div>;
 }
 
 function Valor({ v }: { v: string }) {
-  const m = v.match(/^R\$\s?(.*)$/);
+  const m = v.match(/^([+-]?)R\$\s?(.*?)(,\d\d)?$/);
   if (!m) return <>{v}</>;
-  return <><span className="mr-1 text-[60%] font-semibold">R$</span>{m[1]}</>;
+  return <>{m[1]}<span className="mr-1 align-[.35em] text-[45%] font-normal text-tinta3">R$</span>{m[2]}<span className="text-[55%] text-tinta3">{m[3]}</span></>;
 }
 
-export function Kpi({ titulo, valor, detalhe, tom = "neutro" }: { titulo: string; valor: string; detalhe?: string; tom?: "neutro" | "bom" | "ruim" | "alerta" }) {
-  const cor = { neutro: "text-tinta", bom: "text-pago", ruim: "text-atraso", alerta: "text-alerta" }[tom];
+export function Kpi({ titulo, valor, detalhe, tom = "neutro", tracos, total, chip }: {
+  titulo: string; valor: string; detalhe?: React.ReactNode; tom?: "neutro" | "bom" | "ruim" | "alerta";
+  tracos?: Traco[]; total?: number; chip?: React.ReactNode;
+}) {
+  const cor = tom === "ruim" ? "text-atraso" : "text-tinta";
   return (
-    <div className="relative p-4">
-      {tom === "ruim" && <span className="absolute inset-y-0 left-0 w-1 bg-atraso" aria-hidden />}
-      <div className="text-meta font-semibold text-tinta2">{titulo}</div>
-      <div className={`kpi-valor mt-1 text-[26px] font-extrabold leading-8 sm:text-[32px] sm:leading-9 ${cor}`} style={{ fontVariationSettings: '"wdth" 112' }}><Valor v={valor} /></div>
-      {detalhe && <div className="mt-0.5 text-meta text-tinta2">{detalhe}</div>}
+    <div className="card entra flex flex-col gap-4 !p-5">
+      <div className="flex items-center justify-between gap-2">
+        <div className="text-[14px] text-tinta2">{titulo}</div>
+        {chip}
+      </div>
+      <div className={`kpi-valor text-[38px] font-medium leading-none tracking-[-.045em] ${cor}`}><Valor v={valor} /></div>
+      {tracos && <Regua tracos={tracos} total={total} />}
+      {detalhe && <div className="-mt-1 text-meta text-tinta2">{detalhe}</div>}
     </div>
   );
 }

@@ -11,19 +11,33 @@ function useEstreito() {
   return e;
 }
 
-export function GraficoReceita({ dados, altura = 260 }: { dados: { mes: string; previsto: number; recebido: number }[]; altura?: number }) {
+function DicaReceita({ active, payload, label }: { active?: boolean; payload?: { payload: { previsto: number; recebido: number } }[]; label?: string }) {
+  if (!active || !payload?.length) return null;
+  const d = payload[0].payload;
+  const L = ({ cor, v, t }: { cor: string; v: number; t: string }) => (
+    <div className="flex items-center gap-2"><i className="h-4 w-[3px] rounded" style={{ background: cor }} /><span className="text-[17px] font-medium tracking-[-.03em] tabular-nums">{fmt(v)}</span><span className="text-[12px] text-tinta3">{t}</span></div>
+  );
+  return (
+    <div className="space-y-1 rounded-[14px] border border-borda bg-white px-3.5 py-3 shadow-[0_12px_30px_-12px_#0004]">
+      <div className="rotulo mb-1">{label}</div>
+      <L cor="#FD754D" v={d.recebido} t="recebido" />
+      <L cor="#C0B8E8" v={Math.max(0, d.previsto - d.recebido)} t="faltou" />
+    </div>
+  );
+}
+
+export function GraficoReceita({ dados, altura = 280 }: { dados: { mes: string; previsto: number; recebido: number }[]; altura?: number }) {
   const estreito = useEstreito();
-  const d = estreito ? dados.slice(-4) : dados;
+  const d = (estreito ? dados.slice(-6) : dados).map((x) => ({ ...x, falta: Math.max(0, x.previsto - x.recebido) }));
   return (
     <ResponsiveContainer width="100%" height={altura}>
-      <BarChart data={d} margin={{ left: -10, right: 4 }}>
-        <CartesianGrid vertical={false} stroke="#e8e6df" />
-        <XAxis dataKey="mes" tickLine={false} axisLine={false} fontSize={12} interval="preserveStartEnd" minTickGap={8} />
-        <YAxis tickLine={false} axisLine={false} fontSize={11} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
-        <Tooltip formatter={tip} cursor={{ fill: "#2340c80d" }} />
-        <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
-        <Bar dataKey="previsto" name="Previsto" fill="#f7f6f2" stroke="#8a8c94" strokeDasharray="4 3" radius={[3, 3, 0, 0]} />
-        <Bar dataKey="recebido" name="Recebido" fill="#2340c8" radius={[3, 3, 0, 0]} />
+      <BarChart data={d} margin={{ left: -14, right: 0, top: 8 }} barCategoryGap="28%">
+        <CartesianGrid vertical={false} stroke="#ECEAE4" strokeDasharray="2 4" />
+        <XAxis dataKey="mes" tickLine={false} axisLine={false} fontSize={12} tick={{ fill: "#8B8B93" }} interval={0} />
+        <YAxis tickLine={false} axisLine={false} fontSize={11} tick={{ fill: "#8B8B93", fontFamily: "Geist Mono" }} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
+        <Tooltip content={<DicaReceita />} cursor={{ fill: "#1B1B1F0a", radius: 8 } as object} />
+        <Bar dataKey="recebido" stackId="a" fill="#FD754D" radius={[0, 0, 6, 6]} />
+        <Bar dataKey="falta" stackId="a" fill="#C0B8E8" radius={[6, 6, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -51,11 +65,11 @@ export function GraficoLinha({ dados, chave, nome, percent, altura = 220 }: { da
   return (
     <ResponsiveContainer width="100%" height={altura}>
       <LineChart data={dados} margin={{ left: -10, right: 8 }}>
-        <CartesianGrid vertical={false} stroke="#e8e6df" />
+        <CartesianGrid vertical={false} stroke="#ECEAE4" strokeDasharray="2 4" />
         <XAxis dataKey="mes" tickLine={false} axisLine={false} fontSize={12} />
         <YAxis tickLine={false} axisLine={false} fontSize={11} domain={percent ? [0, 100] : undefined} tickFormatter={(v) => (percent ? `${v}%` : v)} />
         <Tooltip formatter={(v) => (percent ? `${v}%` : String(v))} />
-        <Line type="linear" dataKey={chave} name={nome} stroke="#2340c8" strokeWidth={2.5} dot={{ r: 3, fill: "#2340c8" }} connectNulls={false} />
+        <Line type="linear" dataKey={chave} name={nome} stroke="#1B1B1F" strokeWidth={2.5} dot={{ r: 3, fill: "#1B1B1F" }} connectNulls={false} />
       </LineChart>
     </ResponsiveContainer>
   );
