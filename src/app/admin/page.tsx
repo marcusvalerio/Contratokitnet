@@ -55,11 +55,30 @@ export default async function Admin() {
                   </header>
                   {u && (
                     <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-xl bg-linha lg:grid-cols-6">
-                      {[["Mês fechado", `${u.pagas}/${u.cobrancas}`], ["Atrasadas", String(u.atrasadas)], ["Ocupação", `${u.ocupadas}/${u.kitnets}`],
-                        ["Ações 7d", String(u.acoes7)], ["Baixas 30d", String(u.baixas30)], ["Dias p/ baixa", u.dias_baixa == null ? "—" : String(u.dias_baixa)]].map(([t, v]) => (
+                      {[["Pagas", `${u.pagas}/${u.cobrancas}`], ["Atrasadas", String(u.atrasadas)], ["Ocupação", `${u.ocupadas}/${u.kitnets}`],
+                        ["Ações 7d", String(u.acoes7)], ["Baixas 30d", String(u.baixas30)], ["Até a baixa", u.dias_baixa == null ? "—" : String(u.dias_baixa)]].map(([t, v]) => (
                         <div key={t} className="bg-white px-3 py-2.5"><dt className="rotulo truncate">{t}</dt><dd className="mono mt-0.5 text-[17px]">{v}</dd></div>
                       ))}
                     </dl>
+                  )}
+                  {e.ativa && (
+                    <details className="group rounded-xl border border-borda">
+                      <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2.5 font-medium">
+                        {e.usuarios === 0 ? "Dar o primeiro acesso" : "Dar mais um acesso"}<span className="text-tinta2 transition-transform group-open:rotate-45">+</span>
+                      </summary>
+                      <div className="border-t border-linha p-3">
+                        <FormAcao action={criarAcesso} botao="Criar acesso">
+                          <input type="hidden" name="empresa_id" value={e.id} />
+                          <input type="hidden" name="papel" value="admin" />
+                          <div className="grid gap-3 sm:grid-cols-3">
+                            <Campo label="Nome"><input className="input" name="nome" required autoComplete="off" /></Campo>
+                            <Campo label="E-mail"><input className="input" type="email" name="email" required autoComplete="off" autoCapitalize="none" inputMode="email" /></Campo>
+                            <Campo label="Senha provisória"><input className="input mono" name="senha" minLength={6} required defaultValue={String(100000 + ((e.id * 7919 + Date.now()) % 900000))} autoComplete="off" /></Campo>
+                          </div>
+                          <p className="text-meta text-tinta2">A pessoa entra com essa senha e troca no primeiro login.</p>
+                        </FormAcao>
+                      </div>
+                    </details>
                   )}
                   <footer className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
                     {e.ativa && <BotaoAcao className="btn-ghost w-full sm:w-auto" acao={entrarNaEmpresa.bind(null, e.id)}>Entrar</BotaoAcao>}
@@ -82,7 +101,7 @@ export default async function Admin() {
             <div className="grid gap-3 sm:grid-cols-3">
               <Campo label="Nome"><input className="input" name="adm_nome" /></Campo>
               <Campo label="E-mail"><input className="input" type="email" name="adm_email" /></Campo>
-              <Campo label="Senha provisória"><input className="input" name="adm_senha" minLength={8} /></Campo>
+              <Campo label="Senha provisória"><input className="input" name="adm_senha" minLength={6} /></Campo>
             </div>
           </FormAcao>
         </section>
@@ -103,7 +122,7 @@ export default async function Admin() {
                       <div className="absolute right-0 z-10 mt-2 w-72 rounded-[20px] border border-borda bg-white p-3 shadow-[0_8px_24px_rgba(22,23,27,.12)]">
                         <FormAcao action={resetarSenha} botao="Redefinir">
                           <input type="hidden" name="id" value={u.id} />
-                          <Campo label="Senha provisória"><input className="input" name="senha" minLength={8} required /></Campo>
+                          <Campo label="Senha provisória"><input className="input" name="senha" minLength={6} required /></Campo>
                         </FormAcao>
                       </div>
                     </details>
@@ -121,7 +140,7 @@ export default async function Admin() {
                   <Campo label="Empresa"><select className="input" name="empresa_id">{empresas.filter((e) => e.ativa).map((e) => <option key={e.id} value={e.id}>{e.nome}</option>)}</select></Campo>
                   <Campo label="Nome"><input className="input" name="nome" required /></Campo>
                   <Campo label="E-mail"><input className="input" type="email" name="email" required /></Campo>
-                  <Campo label="Senha provisória"><input className="input" name="senha" minLength={8} required /></Campo>
+                  <Campo label="Senha provisória"><input className="input" name="senha" minLength={6} required /></Campo>
                   <Campo label="Permissão"><select className="input" name="papel"><option value="admin">Edita</option><option value="leitor">Só vê</option></select></Campo>
                 </div>
               </FormAcao>
