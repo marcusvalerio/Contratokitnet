@@ -136,7 +136,7 @@ export function Onboarding({ primeiroNome, cfg }: { primeiroNome: string; cfg: C
               <span className="text-[16px] text-tinta2">kitnets</span>
             </div>
             <div className="ob-portas mt-4" aria-hidden>{Array.from({ length: qtd }, (_, i) => <Nasce key={i}><span className="ob-d">{n2(i + 1)}</span></Nasce>)}</div>
-            {([["valor", "Aluguel mais comum (R$)", "Cada kitnet pode ter o seu depois.", "R$ 0"], ["endereco_imovel", "Endereço do prédio", "", "Rua e número"], ["cidade_assinatura", "Cidade", "", "Cidade, UF"]] as const).map(([k, r, d, ph]) => {
+            {([["valor", "Aluguel mais comum (R$)", "É só um ponto de partida: no próximo passo cada kitnet ganha o seu valor.", "R$ 0"], ["endereco_imovel", "Endereço do prédio", "", "Rua e número"], ["cidade_assinatura", "Cidade", "", "Cidade, UF"]] as const).map(([k, r, d, ph]) => {
               const val = k === "valor" ? valor : v[k], ok = k === "valor" ? valorNum > 0 : val.trim().length >= 3;
               return (
                 <label key={k} className={`ob-campo relative mt-4 block ${ok ? "ok" : ""}`}>
@@ -154,7 +154,7 @@ export function Onboarding({ primeiroNome, cfg }: { primeiroNome: string; cfg: C
           {passo === 3 && <>
             <div className="rotulo">Passo 3 de 3</div>
             <h1 ref={titulo} tabIndex={-1} className="mt-1 text-[32px] font-medium tracking-[-.025em] outline-none">Quem já mora?</h1>
-            <p className="mt-2 text-[18px] text-tinta2">Toque na porta de quem já está lá e coloque o nome. As vazias ficam para convidar depois.</p>
+            <p className="mt-2 text-[18px] text-tinta2">Toque na porta de quem já está lá e coloque o nome e o aluguel dessa kitnet. As vazias ficam para convidar depois.</p>
             {legado.length > 0 && <TrazerDoAntigo pessoas={legado} qtd={qtd} valorPadrao={valorNum} ocupadas={moradores}
               onUsar={(ms) => { setMoradores({ ...moradores, ...Object.fromEntries(ms.map((m) => [m.porta, m])) }); setLegado([]); vibra([8, 40, 8]); }} />}
             <div className="ob-portas ob-grade mt-5">{Array.from({ length: qtd }, (_, i) => {
@@ -162,6 +162,9 @@ export function Onboarding({ primeiroNome, cfg }: { primeiroNome: string; cfg: C
               return <button key={p} type="button" onClick={() => { setAberta(p); vibra(6); }} aria-label={`Kitnet ${n2(p)}${m ? `: ${m.nome}` : ": vazia"}`}
                 className={`ob-d ${m ? "solid" : ""} ${aberta === p ? "sel" : ""}`}>{n2(p)}</button>;
             })}</div>
+            {lista.length > 0 && <ul className="mt-4 divide-y divide-linha rounded-2xl border border-borda bg-white">{lista.map((m) => (
+              <li key={m.porta}><button type="button" onClick={() => setAberta(m.porta)} className="flex w-full items-center gap-3 px-4 py-3 text-left">
+                <span className="mono w-7 text-tinta2">{n2(m.porta)}</span><span className="min-w-0 flex-1 truncate">{m.nome}</span><span className="mono">{brl(m.valor)}</span></button></li>))}</ul>}
             <p className="mt-3 text-[16px] text-tinta2" aria-live="polite">{lista.length ? `${lista.length} de ${qtd} com morador.` : "Nenhuma marcada ainda. Pode pular se preferir."}</p>
             {aberta && <FichaMorador key={aberta} porta={aberta} inicial={moradores[aberta]} valorPadrao={valorNum}
               onSalvar={(m) => { setMoradores({ ...moradores, [m.porta]: m }); setAberta(null); vibra(10); }}

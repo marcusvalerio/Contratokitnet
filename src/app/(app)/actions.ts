@@ -286,6 +286,7 @@ export async function concluirOnboarding(_: unknown, fd: FormData): Promise<{ er
     const kit = ids.get(m.porta); if (!kit) continue;
     const ocupada = await one("select 1 from contratos where kitnet_id=$1 and status='ativo'", [kit]); if (ocupada) continue;
     const inq = await one<{ id: number }>("insert into inquilinos (nome, telefone) values ($1,$2) returning id", [String(m.nome).trim().slice(0, 200), String(m.telefone ?? "").replace(/\D/g, "").slice(0, 13)]);
+    if (Number(m.valor) > 0) await q("update kitnets set valor_sugerido=$1 where id=$2", [Number(m.valor), kit]); // cada porta guarda o seu aluguel
     const dia = Math.min(31, Math.max(1, Math.round(Number(m.dia) || 10)));
     await q(`insert into contratos (inquilino_id,kitnet_id,valor_aluguel,dia_vencimento,data_inicio,prazo_meses,taxa_fianca,taxa_situacao,cobrar_desde)
       values ($1,$2,$3,$4,$5,6,0,'pago',$6)`, [inq!.id, kit, Number(m.valor) > 0 ? Number(m.valor) : (valor ?? 0), dia, hoje, mes]);
